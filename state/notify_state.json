@@ -8,7 +8,7 @@
    "fail": "2026-12-01T10:30:44+09:00",
    "recover": "2026-12-01T11:00:47+09:00"
   },
-  "fail_streak": 0,
+  "fail_streak": 1,
   "fail_alerted": false,
   "base_price": 41430,
   "target_hit_price": null,
