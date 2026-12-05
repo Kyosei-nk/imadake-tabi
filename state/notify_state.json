@@ -6,10 +6,10 @@
    "rise": "2026-12-04T04:30:46+09:00",
    "drop": "2026-12-01T15:00:50+09:00",
    "fail": "2026-12-05T23:30:38+09:00",
-   "recover": "2026-12-01T11:00:47+09:00"
+   "recover": "2026-12-06T01:30:39+09:00"
   },
-  "fail_streak": 6,
-  "fail_alerted": true,
+  "fail_streak": 0,
+  "fail_alerted": false,
   "base_price": 46690,
   "target_hit_price": null,
   "advice_level": "buy"
