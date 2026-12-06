@@ -19,10 +19,11 @@
    "low": "2026-11-09T20:29:35+09:00",
    "target": "2026-11-21T12:29:45+09:00",
    "rise": "2026-12-04T19:30:46+09:00",
-   "drop": "2026-12-04T15:00:52+09:00"
+   "drop": "2026-12-04T15:00:52+09:00",
+   "fail": "2026-12-07T08:00:48+09:00"
   },
-  "fail_streak": 2,
-  "fail_alerted": false,
+  "fail_streak": 3,
+  "fail_alerted": true,
   "base_price": 46730,
   "target_hit_price": null,
   "advice_level": "wait"
