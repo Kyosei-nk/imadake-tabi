@@ -22,7 +22,7 @@
    "drop": "2026-12-04T15:00:52+09:00",
    "fail": "2026-12-07T08:00:48+09:00"
   },
-  "fail_streak": 5,
+  "fail_streak": 6,
   "fail_alerted": true,
   "base_price": 46730,
   "target_hit_price": null,
