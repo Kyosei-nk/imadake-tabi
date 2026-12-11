@@ -31,7 +31,8 @@ def _jst_date(unix_sec: int) -> str:
 
 
 def fetch(route: dict, cfg: dict) -> dict:
-    """返り値: {"price", "source", "nearby": {"12-19": 30000, ...}}。取れなければ例外"""
+    """返り値: {"price", "source", "nearby": {"12-19": 30000, ...}, "market": {"2026-12-19": 30000, ...}}
+    nearby は前後2日、market は前後30日（どちらも同じ泊数）。取れなければ例外"""
     dd, rd = cfg["depart_date"], cfg["return_date"]
     nights = (date.fromisoformat(rd) - date.fromisoformat(dd)).days
     body = {
@@ -60,7 +61,7 @@ def fetch(route: dict, cfg: dict) -> dict:
     by_date = {}
     for e in j.get("lowPriceInCalenderDtoInfoList") or []:
         p = e.get("currencyPrice")
-        if p:
+        if p and p > 0:  # 価格が載っていない日は -1 で返ってくる
             by_date[(_jst_date(e["dDate"]), _jst_date(e["aDate"]))] = round(p)
     price = by_date.get((dd, rd))
     if not price:
@@ -74,17 +75,18 @@ def fetch(route: dict, cfg: dict) -> dict:
         b = (d0 + timedelta(days=k + nights)).isoformat()
         if (a, b) in by_date:
             nearby[a[5:]] = by_date[(a, b)]
-    return {"price": price, "source": "calendar", "nearby": nearby}
+    market = {a: p for (a, b), p in sorted(by_date.items())}
+    return {"price": price, "source": "calendar", "nearby": nearby, "market": market}
 
 
 if __name__ == "__main__":
     import json
     import sys
     sys.stdout.reconfigure(encoding="utf-8")
-    from storage import load_config
-    cfg = load_config()
-    for rt in cfg["routes"]:
-        try:
-            print(rt["id"], json.dumps(fetch(rt, cfg), ensure_ascii=False))
-        except Exception as e:
-            print(rt["id"], "ERROR", e)
+    from storage import load_config, trip_configs
+    for cfg in trip_configs(load_config()):
+        for rt in cfg["routes"]:
+            try:
+                print(rt["id"], json.dumps(fetch(rt, cfg), ensure_ascii=False))
+            except Exception as e:
+                print(rt["id"], "ERROR", e)

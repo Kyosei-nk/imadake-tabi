@@ -1,0 +1,32 @@
+[
+ {
+  "id": "delhi",
+  "title": "インド",
+  "dir": "delhi",
+  "kind": "flight",
+  "nights": 6,
+  "price": 106390,
+  "provisional": false,
+  "verdict": "fair"
+ },
+ {
+  "id": "iceland",
+  "title": "アイスランド",
+  "dir": "iceland",
+  "kind": "flight",
+  "nights": 6,
+  "price": 246310,
+  "provisional": false,
+  "verdict": "fair"
+ },
+ {
+  "id": "ogasawara",
+  "title": "小笠原",
+  "dir": "ogasawara",
+  "kind": "ferry",
+  "nights": 5,
+  "price": 50320,
+  "provisional": true,
+  "verdict": null
+ }
+]

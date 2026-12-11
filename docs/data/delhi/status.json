@@ -1,0 +1,52 @@
+{
+ "updated": "2026-12-11T18:54:47+09:00",
+ "kind": "flight",
+ "depart_date": "2027-03-18",
+ "return_date": "2027-03-24",
+ "interval_minutes": 110,
+ "story": "移動も街歩きも体力勝負。まとまった休みと元気がある、いまのうちに。",
+ "access_note": "",
+ "card_discount_pct": 2.3,
+ "routes": [
+  {
+   "id": "NGO-DEL",
+   "name": "名古屋（中部） ⇄ デリー",
+   "from": "NGO",
+   "to": "DEL",
+   "from_name": "名古屋",
+   "to_name": "デリー",
+   "target_price": null,
+   "purchased": false,
+   "search_url": "https://jp.trip.com/flights/showfarefirst?dcity=ngo&acity=del&ddate=2027-03-18&rdate=2027-03-24&triptype=rt&class=y&quantity=1&locale=ja-JP&curr=JPY",
+   "last_ok": "2026-12-11T18:54:47+09:00",
+   "last_error": null,
+   "last_error_at": null,
+   "advice": {
+    "level": "wait",
+    "label": "様子見",
+    "reason": "購入の目安（出発45日前の 2/1）まであと52日。値下がりを待てます"
+   },
+   "baseline": {
+    "days": 1,
+    "need_days": 14,
+    "src": "market",
+    "cheap": 100850,
+    "mid": 105300,
+    "high": 118180,
+    "verdict": "fair"
+   },
+   "baseline_series": [
+    {
+     "d": "2026-12-11",
+     "low": 106380,
+     "price": 106385,
+     "src": "market",
+     "cheap": 100850,
+     "mid": 105300,
+     "high": 118180
+    }
+   ],
+   "extra": null
+  }
+ ]
+}

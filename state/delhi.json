@@ -1,0 +1,12 @@
+{
+ "NGO-DEL": {
+  "last_sent": {},
+  "fail_streak": 0,
+  "fail_alerted": false,
+  "base_price": 106380,
+  "advice_level": "wait"
+ },
+ "_global": {
+  "summary_date": "2026-12-11"
+ }
+}

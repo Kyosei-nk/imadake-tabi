@@ -1,9 +1,9 @@
 {
-  "name": "ソウル航空券ウォッチ",
-  "short_name": "航空券ウォッチ",
+  "name": "旅の値段ウォッチ",
+  "short_name": "旅の値段ウォッチ",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f4f4f2",
-  "theme_color": "#2a78d6",
+  "background_color": "#ecf2ee",
+  "theme_color": "#006e4f",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

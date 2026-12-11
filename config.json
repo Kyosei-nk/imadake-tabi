@@ -1,26 +1,138 @@
 {
-  "depart_date": "2026-12-20",
-  "return_date": "2026-12-22",
-  "adults": 1,
-  "cabin": "y",
-  "routes": [
+  "trips": [
     {
-      "id": "NGO",
-      "name": "中部国際空港 ⇄ ソウル",
-      "from": "NGO",
-      "to": "SEL",
-      "target_price": 35800,
-      "purchased": true
+      "id": "delhi",
+      "title": "インド",
+      "dir": "delhi",
+      "depart_date": "2027-03-18",
+      "return_date": "2027-03-24",
+      "routes": [
+        {
+          "id": "NGO-DEL",
+          "name": "名古屋（中部） ⇄ デリー",
+          "from": "NGO",
+          "to": "DEL",
+          "from_name": "名古屋",
+          "to_name": "デリー",
+          "target_price": null
+        }
+      ],
+      "min_interval_minutes": 110,
+      "rules": {
+        "drop_yen": 3000,
+        "rise_yen": 8000,
+        "cooldown_hours": 12
+      },
+      "advice": {
+        "buy_by_days": 45,
+        "urgent_days": 21,
+        "near_low_pct": 3,
+        "consider_days": 75,
+        "rise_from_low_yen": 4000
+      },
+      "story": "移動も街歩きも体力勝負。まとまった休みと元気がある、いまのうちに。"
     },
     {
-      "id": "FSZ",
-      "name": "静岡空港 ⇄ ソウル",
-      "from": "FSZ",
-      "to": "SEL",
-      "target_price": 40000,
-      "purchased": true
+      "id": "iceland",
+      "title": "アイスランド",
+      "dir": "iceland",
+      "depart_date": "2027-03-18",
+      "return_date": "2027-03-24",
+      "story": "3月はオーロラが見られる季節。移動だけで長くかかるので、1週間続けて休めるときに。",
+      "access_note": "東京発の値段です。名古屋発は、この日程の価格が載っていません。東京までの交通費は別にかかります。",
+      "routes": [
+        {
+          "id": "TYO-REK",
+          "name": "東京 ⇄ レイキャビク",
+          "from": "TYO",
+          "to": "REK",
+          "from_name": "東京",
+          "to_name": "レイキャビク",
+          "target_price": null
+        }
+      ],
+      "min_interval_minutes": 110,
+      "rules": {
+        "drop_yen": 8000,
+        "rise_yen": 25000,
+        "cooldown_hours": 12,
+        "sane_max": 700000
+      },
+      "advice": {
+        "buy_by_days": 45,
+        "urgent_days": 21,
+        "near_low_pct": 3,
+        "consider_days": 75,
+        "rise_from_low_yen": 10000
+      }
+    },
+    {
+      "id": "ogasawara",
+      "title": "小笠原",
+      "dir": "ogasawara",
+      "kind": "ferry",
+      "depart_date": "2027-03-17",
+      "return_date": "2027-03-22",
+      "on_sale": "2027-01-18",
+      "story": "空港がなく、船で24時間。次の船まで帰れないので、6日休める人だけが行ける島。3月はザトウクジラの季節。",
+      "access_note": "竹芝（東京）発の値段です。竹芝までの交通費と、島の宿代は別にかかります。",
+      "routes": [
+        {
+          "id": "TYO-CHICHI",
+          "name": "東京（竹芝） ⇄ 父島",
+          "from": "竹芝",
+          "to": "父島",
+          "from_name": "東京",
+          "to_name": "小笠原諸島",
+          "target_price": null
+        }
+      ],
+      "min_interval_minutes": 1380,
+      "rules": {
+        "cooldown_hours": 24
+      }
+    },
+    {
+      "id": "seoul",
+      "title": "ソウル",
+      "dir": "",
+      "depart_date": "2026-12-20",
+      "return_date": "2026-12-22",
+      "routes": [
+        {
+          "id": "NGO",
+          "name": "中部国際空港 ⇄ ソウル",
+          "from": "NGO",
+          "to": "SEL",
+          "target_price": 35800,
+          "purchased": true,
+          "from_name": "名古屋",
+          "to_name": "ソウル"
+        },
+        {
+          "id": "FSZ",
+          "name": "静岡空港 ⇄ ソウル",
+          "from": "FSZ",
+          "to": "SEL",
+          "target_price": 40000,
+          "purchased": true,
+          "from_name": "静岡",
+          "to_name": "ソウル"
+        }
+      ],
+      "advice": {
+        "buy_by_days": 21,
+        "urgent_days": 14,
+        "near_low_pct": 3,
+        "consider_days": 35,
+        "rise_from_low_yen": 1500,
+        "urgent_note": "2週間前を切ると同じ路線で約2倍になる日が多い"
+      },
+      "archived": true
     }
   ],
+  "adults": 1,
+  "cabin": "y",
   "direct_only": false,
   "rules": {
     "drop_yen": 1000,
@@ -39,13 +151,7 @@
   ],
   "daily_summary_hour_jst": 8,
   "page_url": "https://kyosei-nk.github.io/seoul-fare-watch/",
-  "advice": {
-    "buy_by_days": 21,
-    "urgent_days": 14,
-    "near_low_pct": 3,
-    "consider_days": 35,
-    "rise_from_low_yen": 1500
-  },
   "min_interval_minutes": 25,
-  "card_discount_pct": 2.3
+  "card_discount_pct": 2.3,
+  "baseline_days": 14
 }

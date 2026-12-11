@@ -1,0 +1,52 @@
+{
+ "updated": "2026-12-11T18:54:47+09:00",
+ "kind": "flight",
+ "depart_date": "2027-03-18",
+ "return_date": "2027-03-24",
+ "interval_minutes": 110,
+ "story": "3月はオーロラが見られる季節。移動だけで長くかかるので、1週間続けて休めるときに。",
+ "access_note": "東京発の値段です。名古屋発は、この日程の価格が載っていません。東京までの交通費は別にかかります。",
+ "card_discount_pct": 2.3,
+ "routes": [
+  {
+   "id": "TYO-REK",
+   "name": "東京 ⇄ レイキャビク",
+   "from": "TYO",
+   "to": "REK",
+   "from_name": "東京",
+   "to_name": "レイキャビク",
+   "target_price": null,
+   "purchased": false,
+   "search_url": "https://jp.trip.com/flights/showfarefirst?dcity=tyo&acity=rek&ddate=2027-03-18&rdate=2027-03-24&triptype=rt&class=y&quantity=1&locale=ja-JP&curr=JPY",
+   "last_ok": "2026-12-11T18:54:47+09:00",
+   "last_error": null,
+   "last_error_at": null,
+   "advice": {
+    "level": "wait",
+    "label": "様子見",
+    "reason": "購入の目安（出発45日前の 2/1）まであと52日。値下がりを待てます"
+   },
+   "baseline": {
+    "days": 1,
+    "need_days": 14,
+    "src": "market",
+    "cheap": 208700,
+    "mid": 226730,
+    "high": 250700,
+    "verdict": "fair"
+   },
+   "baseline_series": [
+    {
+     "d": "2026-12-11",
+     "low": 246310,
+     "price": 246310,
+     "src": "market",
+     "cheap": 208700,
+     "mid": 226730,
+     "high": 250700
+    }
+   ],
+   "extra": null
+  }
+ ]
+}

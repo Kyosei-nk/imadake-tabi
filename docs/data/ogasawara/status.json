@@ -1,0 +1,120 @@
+{
+ "updated": "2026-12-11T18:54:47+09:00",
+ "kind": "ferry",
+ "depart_date": "2027-03-17",
+ "return_date": "2027-03-22",
+ "interval_minutes": 1380,
+ "story": "空港がなく、船で24時間。次の船まで帰れないので、6日休める人だけが行ける島。3月はザトウクジラの季節。",
+ "access_note": "竹芝（東京）発の値段です。竹芝までの交通費と、島の宿代は別にかかります。",
+ "card_discount_pct": 2.3,
+ "routes": [
+  {
+   "id": "TYO-CHICHI",
+   "name": "東京（竹芝） ⇄ 父島",
+   "from": "竹芝",
+   "to": "父島",
+   "from_name": "東京",
+   "to_name": "小笠原諸島",
+   "target_price": null,
+   "purchased": false,
+   "search_url": "https://www.ogasawarakaiun.co.jp/service/",
+   "last_ok": "2026-12-11T18:54:47+09:00",
+   "last_error": null,
+   "last_error_at": null,
+   "advice": {
+    "level": "wait",
+    "label": "1/18(月) に発売",
+    "reason": "あと38日。船は定価なので、値下がりを待つ必要はありません"
+   },
+   "baseline": null,
+   "baseline_series": [],
+   "extra": {
+    "adult": 62900,
+    "fare_month": "2027-02",
+    "provisional": true,
+    "classes": [
+     {
+      "name": "2等和室",
+      "student": 50320,
+      "adult": 62900
+     },
+     {
+      "name": "2等寝台",
+      "student": 57320,
+      "adult": 71640
+     },
+     {
+      "name": "特2等寝台",
+      "student": 76080,
+      "adult": 95100
+     }
+    ],
+    "sailings": [
+     {
+      "out": "2027-02-20",
+      "arrive": "2027-02-21",
+      "leave": "2027-02-24",
+      "back": "2027-02-25",
+      "price": 50320
+     },
+     {
+      "out": "2027-02-26",
+      "arrive": "2027-02-27",
+      "leave": "2027-03-02",
+      "back": "2027-03-03",
+      "price": 50320
+     },
+     {
+      "out": "2027-03-05",
+      "arrive": "2027-03-06",
+      "leave": "2027-03-09",
+      "back": "2027-03-10",
+      "price": 50320
+     },
+     {
+      "out": "2027-03-11",
+      "arrive": "2027-03-12",
+      "leave": "2027-03-15",
+      "back": "2027-03-16",
+      "price": 50320
+     },
+     {
+      "out": "2027-03-17",
+      "arrive": "2027-03-18",
+      "leave": "2027-03-21",
+      "back": "2027-03-22",
+      "price": 50320
+     },
+     {
+      "out": "2027-03-24",
+      "arrive": "2027-03-25",
+      "leave": "2027-03-28",
+      "back": "2027-03-29",
+      "price": 50320
+     },
+     {
+      "out": "2027-03-30",
+      "arrive": "2027-03-31",
+      "leave": "2027-04-03",
+      "back": "2027-04-04",
+      "price": 50320
+     },
+     {
+      "out": "2027-04-06",
+      "arrive": "2027-04-07",
+      "leave": "2027-04-10",
+      "back": "2027-04-11",
+      "price": 50320
+     },
+     {
+      "out": "2027-04-12",
+      "arrive": "2027-04-13",
+      "leave": "2027-04-16",
+      "back": "2027-04-17",
+      "price": 50320
+     }
+    ]
+   }
+  }
+ ]
+}

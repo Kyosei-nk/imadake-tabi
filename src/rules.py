@@ -14,11 +14,6 @@ def signed_yen(n: int | float) -> str:
     return ("+" if n > 0 else "−" if n < 0 else "±") + f"{abs(int(round(n))):,}"
 
 
-def card_price(price: float, pct: float) -> int:
-    """Trip.com の決済カード割引（最大）を引いた検索画面の表示価格の目安。10円単位"""
-    return int(round(price * (1 - pct / 100) / 10) * 10)
-
-
 def _parse(t: str) -> datetime:
     return datetime.fromisoformat(t)
 
@@ -126,30 +121,21 @@ def evaluate(route: dict, history: list[dict], state: dict, obs: dict | None,
     return notes, state
 
 
-def daily_summary(routes: list[dict], histories: dict, now: datetime, depart: str, advices: dict | None = None,
-                  card_pct: float = 0) -> dict:
-    days = (datetime.fromisoformat(depart).date() - now.date()).days
-    lines = []
-    for r in routes:
-        h = histories.get(r["id"], [])
-        if not h:
-            lines.append(f"{r['name']}: データなし")
-            continue
-        cur = h[-1]["price"]
-        low = min(x["price"] for x in h)
-        prev = _price_about(h, now - timedelta(hours=24))
-        chg = f"（前日比 {signed_yen(cur - prev['price'])}）" if prev else ""
-        lines.append(f"{r['name']}: {yen(cur)}{chg} 最安 {yen(low)}")
-        if card_pct:
-            lines.append(f"  └ 対象カード払いなら 約{yen(card_price(cur, card_pct))}")
-        adv = (advices or {}).get(r["id"])
-        if adv:
-            lines.append(f"  └ 判断: {adv['label']}（{adv['reason']}）")
-        hint = describe(h[-1])
-        if hint:
-            lines.append(f"  └ {hint}")
-    return {"kind": "summary", "route": "*", "title": f"☀ 今日の航空券（出発まで{days}日）",
-            "body": "\n".join(lines), "priority": PRIO_LOW, "tags": "airplane"}
+VERDICTS = {"cheap": "安い", "fair": "ふつう", "high": "高い"}
+
+
+def summary_line(title: str, history: list[dict], verdict: str | None, now: datetime) -> str:
+    """朝のまとめの1行。例: インド ¥106,380（ふつう・前日比 −1,200）"""
+    if not history:
+        return f"{title} 価格なし"
+    cur = history[-1]
+    notes = [VERDICTS[verdict]] if verdict else []
+    if cur.get("provisional"):
+        notes.append("目安")
+    prev = _price_about(history[:-1], now - timedelta(hours=24))
+    if prev:
+        notes.append(f"前日比 {signed_yen(cur['price'] - prev['price'])}")
+    return f"{title} {yen(cur['price'])}" + (f"（{'・'.join(notes)}）" if notes else "")
 
 
 # ---------------- 買い時アドバイス ----------------
@@ -157,8 +143,9 @@ LEVELS = {"wait": 0, "consider": 1, "buy": 2, "urgent": 3}
 LABELS = {"wait": "様子見", "consider": "買い検討", "buy": "買い推奨", "urgent": "今すぐ購入を"}
 
 
-def advise(route: dict, history: list[dict], now: datetime, depart: str, a: dict) -> dict:
-    """history（最新を含む）から買い時を判定。返り値 {level, label, reason}"""
+def advise(route: dict, history: list[dict], now: datetime, depart: str, a: dict,
+           base: dict | None = None) -> dict:
+    """history（最新を含む）と値段の基準 base から買い時を判定。返り値 {level, label, reason}"""
     def out(level, reason):
         return {"level": level, "label": LABELS[level], "reason": reason}
 
@@ -172,17 +159,29 @@ def advise(route: dict, history: list[dict], now: datetime, depart: str, a: dict
     by_s = f"{by.month}/{by.day}"
 
     if days <= a["urgent_days"]:
-        return out("urgent", f"出発まで{days}日。2週間前を切ると同じ路線で約2倍になる日が多い")
+        return out("urgent", f"出発まで{days}日。{a.get('urgent_note', '直前は高くなりやすい時期です')}")
     if target and price <= target:
         return out("buy", f"目標 {yen(target)} 以下になりました")
     if days <= a["buy_by_days"]:
-        return out("buy", f"出発まで{days}日。ここからは上がりやすく、下がる見込みは小さい")
+        return out("buy", f"出発まで{days}日。一般に、ここからは上がりやすい時期です")
+    if base and base.get("verdict") == "cheap":
+        what = "これまでの記録" if base["src"] == "own" else "前後1か月の相場"
+        return out("consider", f"{what}と比べて安い水準（{yen(base['cheap'])} 以下）に入っています")
     last3 = [h["price"] for h in history[-3:]]
     if len(last3) == 3 and last3[0] < last3[1] < last3[2] and price - low >= a["rise_from_low_yen"]:
         return out("consider", f"3回続けて値上がり中（最安 {yen(low)} から {signed_yen(price - low)}）")
     if days <= a["consider_days"] and price <= low * (1 + a["near_low_pct"] / 100):
         return out("consider", f"これまでの最安に近い価格（最安 {yen(low)}）。購入目安の {by_s} まであと{days - a['buy_by_days']}日")
-    return out("wait", f"購入目安（出発3週間前の {by_s}）まであと{days - a['buy_by_days']}日。値下がりを待てます")
+    return out("wait", f"購入の目安（出発{a['buy_by_days']}日前の {by_s}）まであと{days - a['buy_by_days']}日。値下がりを待てます")
+
+
+def advise_ferry(on_sale: str, now: datetime) -> dict:
+    """船は定価なので、値段ではなく発売日で判定する"""
+    d = datetime.fromisoformat(on_sale).date()
+    label = f"{d.month}/{d.day}({'月火水木金土日'[d.weekday()]})"
+    if now.date() < d:
+        return {"level": "wait", "label": f"{label} に発売", "reason": f"あと{(d - now.date()).days}日。船は定価なので、値下がりを待つ必要はありません"}
+    return {"level": "buy", "label": "発売中", "reason": f"{label} から予約できます。席がなくなる前にどうぞ"}
 
 
 def advice_note(route: dict, adv: dict, prev_level: str | None, price: int) -> dict | None:

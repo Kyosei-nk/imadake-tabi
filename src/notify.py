@@ -8,7 +8,7 @@ import requests
 NTFY_SERVER = os.environ.get("NTFY_SERVER", "https://ntfy.sh")
 
 
-def send(note: dict, page_url: str = "", search_url: str = "") -> bool:
+def send(note: dict, page_url: str = "", search_url: str = "", search_label: str = "Trip.comで開く") -> bool:
     topic = os.environ.get("NTFY_TOPIC", "").strip()
     if not topic:
         print(f"[notify:dry-run] {note['title']} | {note['body']}")
@@ -20,7 +20,7 @@ def send(note: dict, page_url: str = "", search_url: str = "") -> bool:
     if page_url:
         payload["click"] = page_url
     if search_url:
-        payload["actions"] = [{"action": "view", "label": "Trip.comで開く", "url": search_url}]
+        payload["actions"] = [{"action": "view", "label": search_label, "url": search_url}]
     try:
         r = requests.post(NTFY_SERVER, json=payload, timeout=15)
         r.raise_for_status()

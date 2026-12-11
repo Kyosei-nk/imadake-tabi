@@ -25,3 +25,10 @@ def save(path: Path, obj) -> None:
 
 def load_config() -> dict:
     return load(ROOT / "config.json", {})
+
+
+def trip_configs(cfg: dict) -> list[dict]:
+    """共通設定に旅行ごとの設定を重ねたもの。rules だけは項目単位で重ねる。
+    archived: true の旅行は取得も表示もしない（記録したデータは残す）"""
+    common = {k: v for k, v in cfg.items() if k != "trips"}
+    return [{**common, **t, "rules": {**common["rules"], **t.get("rules", {})}} for t in cfg["trips"] if not t.get("archived")]

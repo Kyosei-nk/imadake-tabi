@@ -1,0 +1,10 @@
+{
+ "TYO-REK": {
+  "last_sent": {},
+  "fail_streak": 0,
+  "fail_alerted": false,
+  "base_price": 246310,
+  "advice_level": "wait"
+ },
+ "_global": {}
+}
