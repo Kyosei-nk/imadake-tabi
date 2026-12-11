@@ -1,11 +1,41 @@
 {
- "updated": "2026-12-11T18:54:47+09:00",
+ "updated": "2026-12-11T19:25:18+09:00",
  "kind": "flight",
  "depart_date": "2027-03-18",
- "return_date": "2027-03-24",
+ "return_date": "2027-03-22",
  "interval_minutes": 110,
- "story": "3月はオーロラが見られる季節。移動だけで長くかかるので、1週間続けて休めるときに。",
- "access_note": "東京発の値段です。名古屋発は、この日程の価格が載っていません。東京までの交通費は別にかかります。",
+ "why": [
+  {
+   "label": "季節",
+   "text": "オーロラが見られるのは4月ごろまで。"
+  },
+  {
+   "label": "時間",
+   "text": "移動だけで2〜3日。短い連休では行きにくい。"
+  }
+ ],
+ "plan": {
+  "from": "2027-02-14",
+  "busy": [
+   {
+    "from": "2027-03-13",
+    "to": "2027-03-16",
+    "label": "予定",
+    "who": "中村"
+   },
+   {
+    "from": "2027-03-25",
+    "to": "2027-03-25",
+    "label": "卒業式",
+    "icon": "🎓"
+   }
+  ],
+  "until": "2027-03-31",
+  "until_label": "入社式",
+  "until_icon": "🌸"
+ },
+ "home_lag_days": 2,
+ "access_note": "東京発です（名古屋発は値段の掲載なし）",
  "card_discount_pct": 2.3,
  "routes": [
   {
@@ -17,35 +47,23 @@
    "to_name": "レイキャビク",
    "target_price": null,
    "purchased": false,
-   "search_url": "https://jp.trip.com/flights/showfarefirst?dcity=tyo&acity=rek&ddate=2027-03-18&rdate=2027-03-24&triptype=rt&class=y&quantity=1&locale=ja-JP&curr=JPY",
-   "last_ok": "2026-12-11T18:54:47+09:00",
+   "search_url": "https://jp.trip.com/flights/showfarefirst?dcity=tyo&acity=rek&ddate=2027-03-18&rdate=2027-03-22&triptype=rt&class=y&quantity=1&locale=ja-JP&curr=JPY",
+   "last_ok": "2026-12-11T19:25:18+09:00",
    "last_error": null,
    "last_error_at": null,
    "advice": {
     "level": "wait",
     "label": "様子見",
-    "reason": "購入の目安（出発45日前の 2/1）まであと52日。値下がりを待てます"
+    "reason": "買う目安は 2/1 ごろ（あと52日）"
    },
    "baseline": {
+    "count": 324,
     "days": 1,
-    "need_days": 14,
-    "src": "market",
-    "cheap": 208700,
-    "mid": 226730,
-    "high": 250700,
+    "cheap": 216680,
+    "mid": 238620,
+    "high": 262080,
     "verdict": "fair"
    },
-   "baseline_series": [
-    {
-     "d": "2026-12-11",
-     "low": 246310,
-     "price": 246310,
-     "src": "market",
-     "cheap": 208700,
-     "mid": 226730,
-     "high": 250700
-    }
-   ],
    "extra": null
   }
  ]

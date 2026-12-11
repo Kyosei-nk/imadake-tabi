@@ -13,7 +13,8 @@ const clock = t => { const s = new Date(+new Date(t) + 9 * 36e5).toISOString(); 
 const ago = t => { const m = Math.max(0, (Date.now() - new Date(t)) / 6e4); return m < 60 ? `${Math.round(m)}分前` : m < 2880 ? `${Math.round(m / 60)}時間前` : `${Math.round(m / 1440)}日前`; };
 const VERDICT = { cheap: "安い", fair: "ふつう", high: "高い" };
 
-let trips = [], trip = null, range = 30, data = null, seq = 0, picked = {}; // picked: 路線ごとに選んだ出発日
+let trips = [], trip = null, data = null, seq = 0;
+const picked = {}; // 行き先ごとに選んだ日程 {dep, ret}
 
 const getJSON = async (path, fallback) => {
   const r = await fetch(`data/${path}?t=${Date.now()}`);
@@ -50,24 +51,24 @@ async function load() {
     trips = await getJSON("trips.json");
     const want = trips.find(t => t.id === location.hash.slice(1)) || trips[0];
     const dir = want.dir ? want.dir + "/" : "";
-    const [st, hist, market] = await Promise.all([
-      getJSON(dir + "status.json"), getJSON(dir + "history.json", {}), getJSON(dir + "market.json", {})]);
+    const [st, hist, pairs] = await Promise.all([
+      getJSON(dir + "status.json"), getJSON(dir + "history.json", {}), getJSON(dir + "pairs.json", { days: [], prices: {} })]);
     if (me !== seq) return; // 読み込み中に別の行き先へ切り替わった
     const fresh = trip?.id !== want.id;
     trip = want;
-    data = { st, hist, market };
+    data = { st, hist, pairs };
     render();
     $("routes").classList.toggle("fresh", fresh); // 半券の動きは、行き先を変えたときだけ
   } catch (e) {
-    $("alert").innerHTML = `<div class="alert">記録を読み込めませんでした。通信状態を確かめて、下の「最新の記録を読み込む」を押してください。（${esc(e.message)}）</div>`;
+    $("alert").innerHTML = `<div class="alert">読み込めませんでした。下の「読み込み直す」を押してください。（${esc(e.message)}）</div>`;
   } finally {
     if (me === seq) $("routes").removeAttribute("aria-busy");
   }
 }
 
 function render() {
-  const { st, hist, market } = data;
-  document.title = `${trip.title} | 旅の値段ウォッチ`;
+  const { st, hist, pairs } = data;
+  document.title = `${trip.title} | いまだけ旅`;
   const focused = document.activeElement?.dataset?.id;
   $("picker").innerHTML = trips.map(t => `<button data-id="${esc(t.id)}" aria-pressed="${t.id === trip.id}">${stamp(t.id)}<b>${esc(t.title)}</b><span>${t.price ? (t.provisional ? "約" : "") + yen(t.price) : "価格なし"}</span></button>`).join("");
   $("picker").querySelectorAll("button").forEach(b => { b.onclick = () => { location.hash = b.dataset.id; }; if (b.dataset.id === focused) b.focus(); });
@@ -75,99 +76,99 @@ function render() {
   const over = Date.now() > +at(st.return_date) + DAY;
   const lastOk = Math.max(0, ...st.routes.map(r => r.last_ok ? +new Date(r.last_ok) : 0));
   $("alert").innerHTML = !over && Date.now() - lastOk > Math.max(6 * 60, st.interval_minutes * 2.5) * 6e4
-    ? `<div class="alert">${lastOk ? `最後に値段を取れたのは${ago(lastOk)}です。いまの値段と違うかもしれません。` : "まだ値段を取れていません。"}</div>` : "";
+    ? `<div class="alert">${lastOk ? `${ago(lastOk)}の値段です。いまと違うかもしれません。` : "まだ値段を取れていません。"}</div>` : "";
   $("updated").textContent = st.updated ? `最終チェック ${clock(st.updated)}（${ago(st.updated)}）` : "";
   $("source").textContent = st.kind === "ferry"
-    ? "小笠原海運のサイトにある時刻表と運賃表をもとにしています。予約の前に、公式サイトで日程と運賃を確認してください。"
-    : "Trip.com の価格カレンダーにある、往復・大人1名・エコノミーの最安値です（乗り継ぎ便を含む）。検索結果とはずれることがあるので、買う前に Trip.com で確認してください。";
+    ? "小笠原海運の時刻表・運賃表より。予約前に公式サイトで確認してください。"
+    : "Trip.com の往復最安値（大人1名・エコノミー・乗り継ぎ含む）。実際の値段とずれることがあります。";
 
   $("routes").innerHTML = "";
   for (const r of st.routes) {
     const el = document.createElement("section");
     el.className = "route";
     $("routes").append(el);
-    (st.kind === "ferry" ? renderFerry : renderFlight)(el, r, hist[r.id] || [], market[r.id] || {}, st);
+    (st.kind === "ferry" ? renderFerry : renderFlight)(el, r, hist[r.id] || [], pairs, st);
   }
 }
 
-const nightsOf = st => Math.round((at(st.return_date) - at(st.depart_date)) / DAY);
+const nightsOf = t => Math.round((at(t.ret) - at(t.dep)) / DAY);
+const keyOf = t => `${t.dep}+${nightsOf(t)}`;
+const whenOf = t => `${mdw(t.dep)} → ${mdw(t.ret)}・${nightsOf(t)}泊`;
 
 // チケット本体。under は値段の下の1〜2行
-function ticket(r, st, cur, under) {
-  const left = Math.round((at(st.depart_date) - at(iso(Date.now()))) / DAY);
+function ticket(r, st, t, cur, under) {
+  const left = Math.round((at(t.dep) - at(iso(Date.now()))) / DAY);
   return `<div class="ticket">
     <div class="leg"><div><b>${esc(r.from)}</b><span class="small">${esc(r.from_name)}</span></div>
       <svg viewBox="0 0 120 20" aria-hidden="true" fill="#fff"><path d="M0 10H46M76 10H120" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 4"/>${st.kind === "ferry" ? SHIP : PLANE}</svg>
       <div><b>${esc(r.to)}</b><span class="small">${esc(r.to_name)}</span></div></div>
     <div class="perf"></div>
-    <div class="when"><span>${mdw(st.depart_date)} → ${mdw(st.return_date)}・${nightsOf(st)}泊</span><span>${left > 0 ? `あと${left}日` : left === 0 ? "今日出発" : "出発済み"}</span></div>
+    <div class="when"><span>${whenOf(t)}</span><span>${left > 0 ? `あと${left}日` : left === 0 ? "今日出発" : "出発済み"}</span></div>
     <div class="pay"><div>${cur ? `<div class="price">${cur.provisional ? "<small>約</small>" : ""}${yen(cur.price)}</div><p class="card">${under}</p>`
-      : `<div class="price na">まだ値段がありません</div><p class="card">${esc(r.last_error || "次の取得を待っています")}</p>`}</div>${stamp(trip.id)}</div>
+      : `<div class="price na">値段の掲載なし</div>`}</div>${stamp(trip.id)}</div>
   </div>`;
 }
 
-const failed = (r, cur) => r.last_error && cur ? `<div class="alert" style="margin:0">直近の取得は失敗しました。この値段は${clock(cur.t)}のものです。（${esc(r.last_error)}）</div>` : "";
-const reason = st => st.story ? `<div class="panel"><h2>いま行く理由</h2><p>${esc(st.story)}</p>${st.access_note ? `<p class="note small">${esc(st.access_note)}</p>` : ""}</div>` : "";
+const failed = (r, cur) => r.last_error && cur ? `<div class="alert" style="margin:0">${clock(cur.t)}の値段です（そのあとの取得は失敗）</div>` : "";
+const reason = st => st.why?.length ? `<section class="panel why"><h2>いま行く理由</h2><dl>${st.why.map(w => `<div><dt>${esc(w.label)}</dt><dd>${esc(w.text)}</dd></div>`).join("")}</dl></section>` : "";
+const access = st => st.access_note ? `<p class="note small">${esc(st.access_note)}</p>` : "";
+const tripUrl = (r, t) => r.search_url.replace(/ddate=[\d-]+/, "ddate=" + t.dep).replace(/rdate=[\d-]+/, "rdate=" + t.ret);
 
-function renderFlight(el, r, h, market, st) {
-  const cur = h.at(-1), b = r.baseline, has = cur && b && b.src, nights = nightsOf(st);
-  const snapDay = Object.keys(market).sort().at(-1), snap = snapDay ? market[snapDay] : {};
+function renderFlight(el, r, h, pairs, st) {
+  const main = { dep: st.depart_date, ret: st.return_date };
+  const t = picked[trip.id] && pairs.prices[keyOf(picked[trip.id])] ? picked[trip.id] : main;
+  const isMain = keyOf(t) === keyOf(main);
+  // 記録中の日程は約2時間おき、ほかの日程は1日1回の記録
+  const line = isMain ? h : (pairs.prices[keyOf(t)] || []).flatMap((p, i) => p ? [{ t: pairs.days[i] + "T12:00:00+09:00", price: p }] : []);
+  const listed = isMain || (pairs.prices[keyOf(t)] || []).at(-1);
+  const cur = listed ? line.at(-1) : null, b = r.baseline, has = cur && b;
+  const v = has && (cur.price <= b.cheap ? "cheap" : cur.price >= b.high ? "high" : "fair");
   const pct = st.card_discount_pct || 0;
 
-  let one = ticket(r, st, cur, cur && pct ? `対象カード払いなら 約${yen(Math.round(cur.price * (1 - pct / 100) / 10) * 10)}` : "");
-  if (has) {
-    const d = cur.price - b.mid, usual = b.src === "own" ? "いつも" : "相場";
-    one += `<div class="stub"><div class="say"><span class="seal ${b.verdict}">${VERDICT[b.verdict]}</span><p><strong>${d ? `${usual}より${num(d)}円${d < 0 ? "安い" : "高い"}` : `${usual}と同じ値段`}</strong>${b.src === "own" ? "これまでの記録" : "前後1か月の相場"}の真ん中は${yen(b.mid)}</p></div>${gauge(cur.price, b)}</div>`;
-  }
-  one = `<div>${one}</div>` + failed(r, cur);
-  if (cur) {
-    const low = h.reduce((a, x) => x.price < a.price ? x : a);
-    const prev = h.findLast(x => +new Date(x.t) <= +new Date(cur.t) - DAY), d = prev ? cur.price - prev.price : null;
-    one += `<div class="facts">
-      <div><span>24時間前から</span><b class="${d < 0 ? "down" : d > 0 ? "up" : ""}">${d == null ? "記録待ち" : d ? (d < 0 ? "▼" : "▲") + num(d) : "変化なし"}</b></div>
-      <div><span>最安（${md(iso(new Date(low.t)))}）</span><b>${yen(low.price)}</b></div>
-      ${r.target_price ? `<div><span>目標</span><b>${yen(r.target_price)}</b></div>` : `<div><span>記録</span><b>${b ? b.days : 1}日目</b></div>`}</div>`;
-  }
-  one += `<div class="panel"><h2>${esc(r.advice.label)}</h2><p class="note">${esc(r.advice.reason)}</p></div>
-    <a class="btn" href="${esc(r.search_url)}" target="_blank" rel="noopener">Trip.com で便を見る</a>${reason(st)}`;
+  let top = ticket(r, st, t, cur, cur && pct ? `対象カード払い 約${yen(Math.round(cur.price * (1 - pct / 100) / 10) * 10)}` : "");
+  if (has) top += `<div class="stub"><div class="say"><span class="seal ${v}">${VERDICT[v]}</span><p><strong>${versus(cur.price - b.mid)}</strong>相場は ${yen(b.mid)}</p></div>${gauge(cur.price, { ...b, verdict: v })}</div>`;
 
-  let two = "";
+  let graph = "";
   if (cur) {
-    const few = +new Date(cur.t) - +new Date(h[0].t) < DAY;
-    if (Object.keys(snap).length > 1) two += `<div class="panel shift"></div>`;
-    two += `<div class="panel"><div class="head"><h2>値動きと基準</h2>${few ? "" : `<div class="seg" role="group" aria-label="表示する期間">${[[7, "7日"], [30, "30日"], [0, "全部"]].map(([v, t]) => `<button data-range="${v}" aria-pressed="${v === range}">${t}</button>`).join("")}</div>`}</div>
-      ${few ? `<p class="note">記録を始めたばかりです。1日分たまると、ここに値動きのグラフが出ます。</p>`
-        : `<div class="chart"><svg role="img" aria-label="${esc(r.name)}の値動き"></svg><div class="tip"></div></div>
-      <div class="legend"><span><i class="l"></i>値段</span>${has ? `<span><i></i>「ふつう」の範囲</span>` : ""}</div>`}
-      ${b ? learn(b, Object.keys(snap).filter(k => k !== st.depart_date).length, nights) : ""}</div>
-      <details class="panel"><summary>日ごとの記録を見る</summary>${table(r, h)}</details>`;
+    const low = line.reduce((a, x) => x.price < a.price ? x : a);
+    const prev = line.findLast(x => +new Date(x.t) <= +new Date(cur.t) - DAY), d = prev ? cur.price - prev.price : null;
+    graph = `<section class="panel"><h2>値動き</h2>
+      <div class="chart"><svg role="img" aria-label="${has ? `${esc(versus(cur.price - b.mid))}。` : ""}${line.length}回分の値動き"></svg><div class="tip"></div></div>
+      <div class="facts">
+        <div><span>前の日から</span><b class="${d < 0 ? "down" : d > 0 ? "up" : ""}">${d == null ? "記録待ち" : d ? (d < 0 ? "▼" : "▲") + num(d) : "変化なし"}</b></div>
+        <div><span>最安（${md(iso(new Date(low.t)))}）</span><b>${yen(low.price)}</b></div>
+        ${r.target_price ? `<div><span>目標</span><b>${yen(r.target_price)}</b></div>` : `<div><span>記録</span><b>${new Set(line.map(x => iso(new Date(x.t)))).size}日分</b></div>`}</div>
+      ${b ? `<p class="note small">相場＝集めた${b.count.toLocaleString("ja-JP")}件（3〜9泊）のちょうど真ん中の値段</p>` : ""}</section>`;
   }
-  el.innerHTML = `<div class="col">${one}</div><div class="col">${two}</div>`;
-
-  const box = el.querySelector(".chart");
-  if (box) drawChart(box, h, r.baseline_series || []);
-  el.querySelectorAll("[data-range]").forEach(x => x.onclick = () => {
-    range = +x.dataset.range; $("routes").classList.remove("fresh"); render();
-    document.querySelector(`[data-range="${range}"]`)?.focus();
-  });
-  const sh = el.querySelector(".shift");
-  if (sh) drawCalendar(sh, r, snap, st, nights, b);
+  const buy = `<a class="btn" href="${esc(tripUrl(r, t))}" target="_blank" rel="noopener">Trip.com で便を見る</a>`;
+  const advice = `<section class="panel"><h2>${isMain ? esc(r.advice.label) : "1日1回だけ記録中"}</h2><p class="note">${isMain ? esc(r.advice.reason) : `通知が届くのは ${md(main.dep)}→${md(main.ret)} だけです`}</p>${access(st)}</section>`;
+  el.innerHTML = `<div class="col"><div class="o1">${top}</div><div class="o3">${failed(r, isMain && cur)}${buy}</div><div class="o4">${reason(st)}</div><div class="o6">${advice}</div></div>
+    <div class="col"><div class="o2">${graph}</div><section class="panel dates o5"></section>
+    ${line.length ? `<details class="panel o7"><summary>日ごとの記録</summary>${table(line, b)}</details>` : ""}</div>`;
+  if (cur) drawChart(el.querySelector(".chart"), line, b);
+  drawDates(el.querySelector(".dates"), r, pairs, st, t);
 }
 
-// 船：定価なので基準は出さず、発売日・部屋・船の日程を見せる
-function renderFerry(el, r, h, market, st) {
-  const cur = h.at(-1), x = r.extra;
-  const month = x ? +x.fare_month.slice(5) : 0;
-  const one = `<div>${ticket(r, st, cur, x ? `学割・2等和室の往復${x.provisional ? `<br>${month}月の運賃で計算した目安` : ""}` : "")}
-    <div class="stub"><div class="say"><span class="seal">定価</span><p><strong>${esc(r.advice.label)}</strong>${esc(r.advice.reason)}</p></div></div></div>
-    ${failed(r, cur)}<a class="btn" href="${esc(r.search_url)}" target="_blank" rel="noopener">小笠原海運で時刻表を見る</a>${reason(st)}`;
-  const two = !x ? "" : `<div class="panel"><h2>船の日程</h2><p class="note">東京発も父島着も11:00、父島発も東京着も15:00です。</p>
-      <table><tr><th>東京を出る</th><th>島にいる</th><th>東京に着く</th></tr>${x.sailings.map(s =>
-        `<tr class="${s.out === st.depart_date ? "mine" : ""}"><td>${mdw(s.out)}${s.out === st.depart_date ? " この日程" : ""}</td><td>${mdw(s.arrive)}〜${mdw(s.leave)}</td><td>${mdw(s.back)}</td></tr>`).join("")}</table></div>
-    <div class="panel"><h2>部屋ごとの往復運賃</h2><table><tr><th>部屋</th><th>学割</th><th>ふつうの運賃</th></tr>${x.classes.map(c =>
-      `<tr><td>${esc(c.name)}</td><td><b>${yen(c.student)}</b></td><td>${yen(c.adult)}</td></tr>`).join("")}</table>
-      <p class="note small">${x.provisional ? `${+st.depart_date.slice(5, 7)}月の運賃はまだ公表されていません。公表されている中で一番新しい${month}月の運賃で計算しています。燃料代で毎月変わり、おおむね2か月前に決まります。公表されると自動で切り替わります。` : "公表された運賃です。"}</p></div>`;
-  el.innerHTML = `<div class="col">${one}</div><div class="col">${two}</div>`;
+const versus = d => Math.round(d) ? `相場より${num(d)}円${d < 0 ? "安い" : "高い"}` : "相場と同じ値段";
+
+// 船：定価なので相場は出さず、発売日・船の日程・部屋を見せる
+function renderFerry(el, r, h, pairs, st) {
+  const x = r.extra, fit = x ? x.sailings.filter(s => !s.conflict) : [];
+  const want = picked[trip.id]?.dep ?? st.depart_date, s = fit.find(s => s.out === want) || fit[0];
+  if (!s) { el.innerHTML = `<div class="o1">${ticket(r, st, { dep: st.depart_date, ret: st.return_date }, null, "")}</div>`; return; }
+  const wait = Math.round((at(s.on_sale) - at(iso(Date.now()))) / DAY);
+  const month = +x.fare_month.slice(5);
+  el.innerHTML = `<div class="col"><div class="o1">${ticket(r, st, { dep: s.out, ret: s.back }, { price: s.price, provisional: s.provisional }, "学割・2等和室の往復")}
+      <div class="stub"><div class="say"><span class="seal">定価</span><p><strong>${wait > 0 ? `${mdw(s.on_sale)} に発売` : "発売中"}</strong>${wait > 0 ? `あと${wait}日` : "予約できます"}</p></div></div></div>
+      <div class="o3">${failed(r, h.at(-1))}<a class="btn" href="${esc(r.search_url)}" target="_blank" rel="noopener">小笠原海運で見る</a></div><div class="o4">${reason(st)}</div></div>
+    <div class="col"><section class="panel dates o5"><h2>日程を選ぶ</h2>
+      <div class="deals">${x.sailings.filter(s => s.out >= st.plan.from && s.out <= st.plan.until).map(q => q.conflict
+        ? `<p class="off"><span>${mdw(q.out)} → ${mdw(q.back)}</span><span>${esc(q.conflict)}</span></p>`
+        : `<button data-ship="${q.out}" aria-pressed="${q === s}"><span>${mdw(q.out)} → ${mdw(q.back)}</span><b>${q.provisional ? "約" : ""}${yen(q.price)}</b></button>`).join("")}</div>
+      <p class="note small">「約」は、3月の運賃が出るまでの目安（${month}月の運賃で計算）</p></section>
+    <section class="panel o6"><h2>部屋ごとの往復</h2><table><tr><th>部屋</th><th>学割</th><th>大人</th></tr>${x.classes.map(c =>
+      `<tr><td>${esc(c.name)}</td><td><b>${yen(c.student)}</b></td><td>${yen(c.adult)}</td></tr>`).join("")}</table>${access(st)}</section></div>`;
+  el.querySelectorAll("[data-ship]").forEach(b => b.onclick = () => choose({ dep: b.dataset.ship, ret: fit.find(q => q.out === b.dataset.ship).back }, `[data-ship="${b.dataset.ship}"]`));
 }
 
 // 安い／ふつう／高い の帯と、いまの値段の位置
@@ -183,99 +184,115 @@ function gauge(price, b) {
     <div class="edges"><span style="left:${c}%">${yen(b.cheap)}</span><span style="left:${g}%">${yen(b.high)}</span></div></div>`;
 }
 
-// 基準がどのくらい育ったか
-function learn(b, nMarket, nights) {
-  if (b.src === "own")
-    return `<div class="learn"><div class="row"><b>この路線の記録から作った基準</b><b>${b.days}日分</b></div>
-      <p class="note small">記録した日を安い順に並べ、下から4分の1までを「安い」、上から4分の1までを「高い」としています。毎日の記録で更新されます。</p></div>`;
-  const done = Math.min(b.days, b.need_days);
-  return `<div class="learn"><div class="row"><b>基準づくり</b><b>${done} / ${b.need_days}日</b></div>
-    <div class="dots" aria-hidden="true">${Array.from({ length: b.need_days }, (_, i) => `<i class="${i < done ? "on" : ""}"></i>`).join("")}</div>
-    <p class="note small">${b.src ? `いまは仮の基準です。出発日が前後1か月以内で、同じ${nights}泊の${nMarket}日分の価格と比べています。` : "まだ基準がありません。"}${b.need_days}日分たまると、次の日からこの路線の記録だけで作る基準に切り替わります。</p></div>`;
+function table(line, b) {
+  const days = {};
+  for (const x of line) { const d = iso(new Date(x.t)); days[d] = Math.min(days[d] ?? Infinity, x.price); }
+  return `<div class="scroll"><table><tr><th>日</th><th>その日の最安</th>${b ? "<th>いまの相場との差</th>" : ""}</tr>${Object.keys(days).sort().reverse().map(d =>
+    `<tr><td>${mdw(d)}</td><td>${yen(days[d])}</td>${b ? `<td>${sgn(days[d] - b.mid)}円</td>` : ""}</tr>`).join("")}</table></div>`;
 }
 
-function table(r, h) {
-  const rows = r.baseline_series || [];
-  if (!rows.length) return `<div class="scroll"><table><tr><th>日時</th><th>値段</th></tr>${h.slice(-60).reverse().map(x => `<tr><td>${clock(x.t)}</td><td>${yen(x.price)}</td></tr>`).join("")}</table></div>`;
-  return `<div class="scroll"><table><tr><th>日</th><th>その日の最安</th><th>安い</th><th>高い</th></tr>${[...rows].reverse().map(x =>
-    `<tr><td>${mdw(x.d)}</td><td>${yen(x.low)}</td><td>${x.src ? yen(x.cheap) + "以下" : "なし"}</td><td>${x.src ? yen(x.high) + "以上" : "なし"}</td></tr>`).join("")}</table></div>`;
-}
+// 行く日 → 帰る日 の順に押して日程を選ぶ。予定とぶつかる日は押せない
+function drawDates(box, r, pairs, st, now) {
+  const latest = {}; // "2027-03-18+4" → いまの値段
+  for (const k in pairs.prices) if (pairs.prices[k].at(-1)) latest[k] = pairs.prices[k].at(-1);
+  const all = Object.keys(latest).map(k => { const [dep, n] = k.split("+"); return { dep, ret: shift(dep, +n), price: latest[k] }; }).sort((a, b) => a.price - b.price);
+  if (!all.length) { box.remove(); return; }
+  const start = shift(st.plan.from, -new Date(st.plan.from + "T00:00:00Z").getUTCDay());
+  const weeks = Math.ceil((Math.round((at(st.plan.until) - at(start)) / DAY) + 2) / 7);
+  const days = Array.from({ length: weeks * 7 }, (_, i) => shift(start, i));
+  const marks = [...st.plan.busy, { from: shift(st.plan.until, 1), to: shift(st.plan.until, 1), label: st.plan.until_label, icon: st.plan.until_icon }];
+  const markOf = d => marks.find(b => d >= b.from && d <= b.to);
+  let dep = now.dep, ret = now.ret, step = "dep";
 
-// 出発日をずらしたときの値段（同じ泊数）。前後2週間を含む5週間のカレンダー
-function drawCalendar(box, r, snap, st, nights, b) {
-  const first = shift(st.depart_date, -14), start = shift(first, -new Date(first + "T00:00:00Z").getUTCDay());
-  const days = Array.from({ length: 35 }, (_, i) => shift(start, i));
-  const mine = snap[st.depart_date], cheap = b?.src ? b.cheap : 0;
-  const best = days.filter(d => snap[d] && d !== st.depart_date).sort((p, q) => snap[p] - snap[q])[0];
-  if (!best) { box.remove(); return; }
-  box.innerHTML = `<h2>出発日をずらすと</h2><p class="note">同じ${nights}泊での値段（万円）。日付を押すと日程が出ます。</p>
-    <div class="cal">${[..."日月火水木金土"].map(w => `<span>${w}</span>`).join("")}${days.map((d, i) => {
-      const p = snap[d], label = i === 0 || d.endsWith("-01") ? md(d) : +d.slice(8);
-      const cls = d === st.depart_date ? "mine" : p && p <= cheap ? "cheap" : "";
-      return `<button data-d="${d}" class="${cls}" ${p ? `aria-pressed="false" aria-label="${mdw(d)}発 ${yen(p)}${cls === "cheap" ? " 安い" : ""}"` : `disabled aria-label="${mdw(d)}発 掲載なし"`}>${label}${cls === "cheap" ? " 安" : ""}<b>${p ? (p / 1e4).toFixed(1) : "–"}</b></button>`;
-    }).join("")}</div>
-    <div class="pick" aria-live="polite"></div>
-    <div class="legend"><span><i class="m"></i>いまの日程</span>${cheap ? `<span><i class="c"></i>安い（${yen(cheap)}以下）</span>` : ""}<span>– は掲載なし</span></div>`;
-  const pick = d => {
-    picked[r.id] = d;
-    box.querySelectorAll(".cal button:not(:disabled)").forEach(x => x.setAttribute("aria-pressed", x.dataset.d === d));
-    const back = shift(d, nights), diff = mine ? snap[d] - mine : null;
-    const url = r.search_url.replace(/ddate=[\d-]+/, "ddate=" + d).replace(/rdate=[\d-]+/, "rdate=" + back);
-    const compare = d === st.depart_date ? "いまの日程" : diff == null ? "" : diff ? `いまの日程より${num(diff)}円${diff < 0 ? "安い" : "高い"}` : "いまの日程と同じ値段";
-    box.querySelector(".pick").innerHTML = `<div><b>${yen(snap[d])}</b><p>${mdw(d)} → ${mdw(back)}${d === best ? "（この5週間で最安）" : ""}<br>${compare}</p></div>
-      <a href="${esc(url)}" target="_blank" rel="noopener">この日程を見る</a>`;
+  const draw = focus => {
+    const best = d => step === "dep" ? Math.min(...all.filter(x => x.dep === d).map(x => x.price)) : all.find(x => x.dep === dep && x.ret === d)?.price ?? Infinity;
+    const cheapest = Math.min(...days.map(best));
+    box.innerHTML = `<h2>日程を選ぶ</h2>
+      <div class="ends" role="group" aria-label="どちらの日を選ぶか">
+        <button data-step="dep" aria-pressed="${step === "dep"}"><span>行く日</span><b>${mdw(dep)}</b></button>
+        <button data-step="ret" aria-pressed="${step === "ret"}"><span>帰る日（現地発）</span><b>${ret ? mdw(ret) : "選ぶ"}</b></button></div>
+      <p class="note small" aria-live="polite">${step === "dep" ? "その日に出る一番安い往復（万円）" : `${md(dep)}発の往復（万円）`}</p>
+      <div class="cal">${[..."日月火水木金土"].map(w => `<span>${w}</span>`).join("")}${days.map((d, i) => {
+        const label = i === 0 || d.endsWith("-01") ? md(d) : +d.slice(8), m = markOf(d);
+        if (m) { // 続いた予定は、週ごとに1本の帯にまとめる
+          if (i % 7 && markOf(days[i - 1]) === m) return "";
+          let n = 1; while ((i + n) % 7 && markOf(days[i + n]) === m) n++;
+          return `<div class="event" style="grid-column:span ${n}"><div>${days.slice(i, i + n).map(x => `<span>${x.endsWith("-01") ? md(x) : +x.slice(8)}${m.icon || ""}</span>`).join("")}</div><p>${esc(m.label)}${m.who && n > 1 ? `<small>（${esc(m.who)}）</small>` : ""}</p></div>`;
+        }
+        const p = best(d), ok = isFinite(p), end = d === dep || d === ret, mid = ret && d > dep && d < ret;
+        return `<button data-d="${d}" class="${end ? "mine" : mid ? "mid" : ok && p === cheapest ? "cheap" : ""}" ${ok ? "" : "disabled"} aria-label="${mdw(d)} ${ok ? yen(p) + (p === cheapest ? " 一番安い" : "") : "選べません"}">${label}<b>${d === dep && step === "ret" ? "行く" : d === ret && step === "dep" ? "帰る" : ok ? (p / 1e4).toFixed(1) : ""}</b></button>`;
+      }).join("")}</div>
+      <h3>安い日程</h3>
+      <div class="deals">${all.slice(0, 3).map(x => `<button data-deal="${x.dep}/${x.ret}" aria-pressed="${x.dep === now.dep && x.ret === now.ret}"><span>${mdw(x.dep)} → ${mdw(x.ret)}・${nightsOf(x)}泊</span><b>${yen(x.price)}</b></button>`).join("")}</div>
+      <p class="note small">日本着は${st.home_lag_days === 1 ? "翌日" : `${st.home_lag_days}日後`}として計算</p>`;
+    box.querySelectorAll("[data-step]").forEach(b => b.onclick = () => { step = b.dataset.step; draw(`[data-step="${step}"]`); });
+    box.querySelectorAll("[data-d]:not(:disabled)").forEach(b => b.onclick = () => {
+      const d = b.dataset.d;
+      if (step === "dep") { dep = d; ret = null; step = "ret"; draw(`[data-d="${all.filter(x => x.dep === dep).map(x => x.ret).sort()[0]}"]`); }
+      else choose({ dep, ret: d }, `[data-d="${d}"]`);
+    });
+    box.querySelectorAll("[data-deal]").forEach(b => b.onclick = () => { const [a, z] = b.dataset.deal.split("/"); choose({ dep: a, ret: z }, `[data-deal="${b.dataset.deal}"]`); });
+    if (focus) box.querySelector(focus)?.focus({ preventScroll: true });
   };
-  box.querySelectorAll(".cal button:not(:disabled)").forEach(x => x.onclick = () => pick(x.dataset.d));
-  pick(snap[picked[r.id]] && days.includes(picked[r.id]) ? picked[r.id] : best);
+  draw();
 }
 
-function niceStep(v) { const p = 10 ** Math.floor(Math.log10(v)); return [1, 2, 5, 10].map(m => m * p).find(s => s >= v); }
+function choose(t, focus) {
+  picked[trip.id] = t;
+  $("routes").classList.remove("fresh");
+  const y = document.querySelector(".dates").getBoundingClientRect().top;
+  render();
+  const box = document.querySelector(".dates");
+  scrollBy(0, box.getBoundingClientRect().top - y); // 描き直しても見ている場所を動かさない
+  box.querySelector(focus)?.focus({ preventScroll: true });
+}
 
-function drawChart(box, all, rows) {
+// 横の帯が相場（下が安い、上が高い）。線がどの帯にいるかと、真ん中との差を見せる
+function drawChart(box, h, b) {
   const svg = box.querySelector("svg"), tip = box.querySelector(".tip");
-  const now = +new Date(all.at(-1).t), from = range ? now - range * DAY : 0;
-  const h = all.filter(x => +new Date(x.t) >= from);
-  const W = box.clientWidth, H = 210, L = 2, R = 48, T = 12, B = 22;
-  const xs = h.map(x => +new Date(x.t)), ys = h.map(x => x.price), x0 = xs[0], x1 = Math.max(now, x0 + 36e5);
-  const bs = rows.filter(r => r.src && +at(r.d) + DAY > x0);
-  const vals = [...ys, ...bs.flatMap(r => [r.cheap, r.high])];
+  const W = box.clientWidth, H = 210, L = 44, R = 12, T = 8, B = 22;
+  const xs = h.map(x => +new Date(x.t)), ys = h.map(x => x.price), now = xs.at(-1), cur = ys.at(-1);
+  const x1 = now, x0 = Math.min(xs[0], now - 7 * DAY); // はじめの1週間は、左を空けて右端に今日を置く
+  const vals = b ? [...ys, b.cheap, b.high] : ys;
   let y0 = Math.min(...vals), y1 = Math.max(...vals);
-  const pad = Math.max((y1 - y0) * .1, y1 * .01); y0 -= pad; y1 += pad;
-  const X = v => L + (v - x0) / (x1 - x0) * (W - L - R), Y = v => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
+  const pad = Math.max((y1 - y0) * .35, y1 * .02); y0 -= pad; y1 += pad;
+  const X = v => L + (v - x0) / (x1 - x0) * (W - L - R - 8), Y = v => T + (1 - (v - y0) / (y1 - y0)) * (H - T - B);
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   const el = (n, a, text) => { const e = document.createElementNS("http://www.w3.org/2000/svg", n); for (const k in a) e.setAttribute(k, a[k]); if (text) e.textContent = text; svg.append(e); return e; };
-
-  // 「ふつう」の範囲。途切れ（基準なしの日）をまたがないよう、連続する日ごとに1枚の面にする
-  const runs = [];
-  for (const r of bs) { const last = runs.at(-1)?.at(-1); last && shift(last.d, 1) === r.d ? runs.at(-1).push(r) : runs.push([r]); }
-  for (const run of runs) {
-    const seg = run.map(r => [X(Math.max(x0, +at(r.d))), X(Math.min(x1, +at(r.d) + DAY)), r]);
-    el("path", { fill: "var(--band)", d: "M" + [...seg.flatMap(([a, b, r]) => [`${a} ${Y(r.high)}`, `${b} ${Y(r.high)}`]), ...[...seg].reverse().flatMap(([a, b, r]) => [`${b} ${Y(r.cheap)}`, `${a} ${Y(r.cheap)}`])].join("L") + "Z" });
-  }
-  const step = niceStep((y1 - y0) / 4);
-  for (let v = Math.ceil(y0 / step) * step; v < y1; v += step) {
-    el("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "var(--line)" });
-    el("text", { x: W - R + 7, y: Y(v) + 4 }, (v / 1e4).toFixed(step % 1e4 ? (step % 1e3 ? 2 : 1) : 0) + "万");
-  }
+  const man = v => (v / 1e4).toFixed(1) + "万";
+  if (b) {
+    const zones = [["高い", T, Y(b.high), "var(--zone-high)"], ["ふつう", Y(b.high), Y(b.cheap), "var(--band)"], ["安い", Y(b.cheap), H - B, "var(--cheap)"]];
+    for (const [name, a, z, fill] of zones) {
+      el("rect", { x: L, y: a + 1, width: W - L - R, height: Math.max(0, z - a - 2), rx: 6, fill });
+      el("text", { x: L + 8, y: a + 17, class: "zone" }, name);
+    }
+    el("line", { x1: L, x2: W - R, y1: Y(b.mid), y2: Y(b.mid), stroke: "var(--ink-3)", "stroke-width": 1 });
+    const near = v => Math.abs(Y(v) - Y(b.mid)) < 14;
+    for (const v of [b.high, b.mid, b.cheap]) if (v === b.mid || !near(v)) el("text", { x: L - 6, y: Y(v) + 4, "text-anchor": "end" }, man(v));
+  } else el("text", { x: L - 6, y: Y(cur) + 4, "text-anchor": "end" }, man(cur));
   el("text", { x: L, y: H - 4 }, md(iso(x0)));
   el("text", { x: W - R, y: H - 4, "text-anchor": "end" }, md(iso(x1)));
-  el("path", { d: "M" + h.map((x, i) => `${X(xs[i]).toFixed(1)} ${Y(ys[i]).toFixed(1)}`).join("L"), fill: "none", stroke: "var(--accent)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" });
-  el("circle", { cx: X(now), cy: Y(ys.at(-1)), r: 5, fill: "var(--accent)", stroke: "var(--surface)", "stroke-width": 2 });
-
+  if (h.length > 1) el("path", { d: "M" + h.map((x, i) => `${X(xs[i]).toFixed(1)} ${Y(ys[i]).toFixed(1)}`).join("L"), fill: "none", stroke: "var(--accent)", "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" });
+  if (b && Math.abs(Y(cur) - Y(b.mid)) > 8) el("line", { x1: X(now), x2: X(now), y1: Y(b.mid), y2: Y(cur), stroke: "var(--ink)", "stroke-width": 2, "stroke-dasharray": "2 3" });
   const cross = el("line", { y1: T, y2: H - B, stroke: "var(--ink-3)", visibility: "hidden" });
-  const dot = el("circle", { r: 5, fill: "var(--accent)", stroke: "var(--surface)", "stroke-width": 2, visibility: "hidden" });
+  const dot = el("circle", { cx: X(now), cy: Y(cur), r: 6, fill: "var(--accent)", stroke: "var(--surface)", "stroke-width": 2 });
+
+  const label = i => {
+    tip.innerHTML = `<b>${yen(ys[i])}</b>${i === h.length - 1 ? "いま" : clock(h[i].t)}${b ? `・${versus(ys[i] - b.mid)}` : ""}`;
+    const w = tip.offsetWidth / 2, cy = Y(ys[i]), up = cy - tip.offsetHeight - 12;
+    tip.style.left = Math.min(Math.max(X(xs[i]), w), W - w) + "px";
+    tip.style.top = (up >= 0 ? up : cy + 12) + "px";
+    dot.setAttribute("cx", X(xs[i])); dot.setAttribute("cy", cy);
+  };
+  label(h.length - 1);
   const show = ev => {
     const px = ev.clientX - svg.getBoundingClientRect().left;
     let i = 0; xs.forEach((v, k) => { if (Math.abs(X(v) - px) < Math.abs(X(xs[i]) - px)) i = k; });
-    const cx = X(xs[i]), r = rows.find(r => r.d === iso(xs[i]));
-    cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); dot.setAttribute("cx", cx); dot.setAttribute("cy", Y(ys[i]));
-    cross.setAttribute("visibility", "visible"); dot.setAttribute("visibility", "visible");
-    tip.innerHTML = `<b>${yen(ys[i])}</b>${clock(h[i].t)}${r?.src ? `<br>ふつう ${yen(r.cheap)}〜${yen(r.high)}` : ""}`;
-    tip.style.display = "block";
-    const w = tip.offsetWidth / 2; tip.style.left = Math.min(Math.max(cx, w), W - w) + "px";
+    cross.setAttribute("x1", X(xs[i])); cross.setAttribute("x2", X(xs[i])); cross.setAttribute("visibility", "visible");
+    label(i);
   };
   svg.addEventListener("pointermove", show); svg.addEventListener("pointerdown", show);
-  svg.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); tip.style.display = "none"; });
+  svg.addEventListener("pointerleave", () => { cross.setAttribute("visibility", "hidden"); label(h.length - 1); });
 }
 
 $("reload").onclick = load;

@@ -5,7 +5,7 @@
       "title": "インド",
       "dir": "delhi",
       "depart_date": "2027-03-18",
-      "return_date": "2027-03-24",
+      "return_date": "2027-03-22",
       "routes": [
         {
           "id": "NGO-DEL",
@@ -30,16 +30,30 @@
         "consider_days": 75,
         "rise_from_low_yen": 4000
       },
-      "story": "移動も街歩きも体力勝負。まとまった休みと元気がある、いまのうちに。"
+      "home_lag_days": 1,
+      "why": [
+        {
+          "label": "季節",
+          "text": "春祭りホーリーは3/22か23。4月は36℃の暑さに。"
+        },
+        {
+          "label": "体力",
+          "text": "長い移動も人混みも、元気なうちに。"
+        },
+        {
+          "label": "時間",
+          "text": "平日をまたいで休めるのは、いまだけ。"
+        }
+      ],
+      "scan_center": "2027-03-13"
     },
     {
       "id": "iceland",
       "title": "アイスランド",
       "dir": "iceland",
       "depart_date": "2027-03-18",
-      "return_date": "2027-03-24",
-      "story": "3月はオーロラが見られる季節。移動だけで長くかかるので、1週間続けて休めるときに。",
-      "access_note": "東京発の値段です。名古屋発は、この日程の価格が載っていません。東京までの交通費は別にかかります。",
+      "return_date": "2027-03-22",
+      "access_note": "東京発です（名古屋発は値段の掲載なし）",
       "routes": [
         {
           "id": "TYO-REK",
@@ -64,7 +78,19 @@
         "near_low_pct": 3,
         "consider_days": 75,
         "rise_from_low_yen": 10000
-      }
+      },
+      "home_lag_days": 2,
+      "why": [
+        {
+          "label": "季節",
+          "text": "オーロラが見られるのは4月ごろまで。"
+        },
+        {
+          "label": "時間",
+          "text": "移動だけで2〜3日。短い連休では行きにくい。"
+        }
+      ],
+      "scan_center": "2027-03-13"
     },
     {
       "id": "ogasawara",
@@ -73,9 +99,7 @@
       "kind": "ferry",
       "depart_date": "2027-03-17",
       "return_date": "2027-03-22",
-      "on_sale": "2027-01-18",
-      "story": "空港がなく、船で24時間。次の船まで帰れないので、6日休める人だけが行ける島。3月はザトウクジラの季節。",
-      "access_note": "竹芝（東京）発の値段です。竹芝までの交通費と、島の宿代は別にかかります。",
+      "access_note": "竹芝までの交通費と宿代は別です",
       "routes": [
         {
           "id": "TYO-CHICHI",
@@ -90,7 +114,21 @@
       "min_interval_minutes": 1380,
       "rules": {
         "cooldown_hours": 24
-      }
+      },
+      "why": [
+        {
+          "label": "時間",
+          "text": "船で片道24時間。最短でも6日かかる島。"
+        },
+        {
+          "label": "季節",
+          "text": "2〜4月はザトウクジラが一番多い。"
+        },
+        {
+          "label": "学割",
+          "text": "学生は船が20%引き。"
+        }
+      ]
     },
     {
       "id": "seoul",
@@ -153,5 +191,24 @@
   "page_url": "https://kyosei-nk.github.io/seoul-fare-watch/",
   "min_interval_minutes": 25,
   "card_discount_pct": 2.3,
-  "baseline_days": 14
+  "plan": {
+    "from": "2027-02-14",
+    "busy": [
+      {
+        "from": "2027-03-13",
+        "to": "2027-03-16",
+        "label": "予定",
+        "who": "中村"
+      },
+      {
+        "from": "2027-03-25",
+        "to": "2027-03-25",
+        "label": "卒業式",
+        "icon": "🎓"
+      }
+    ],
+    "until": "2027-03-31",
+    "until_label": "入社式",
+    "until_icon": "🌸"
+  }
 }

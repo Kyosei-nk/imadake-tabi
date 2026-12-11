@@ -4,8 +4,8 @@
   "title": "インド",
   "dir": "delhi",
   "kind": "flight",
-  "nights": 6,
-  "price": 106390,
+  "nights": 4,
+  "price": 101400,
   "provisional": false,
   "verdict": "fair"
  },
@@ -14,8 +14,8 @@
   "title": "アイスランド",
   "dir": "iceland",
   "kind": "flight",
-  "nights": 6,
-  "price": 246310,
+  "nights": 4,
+  "price": 235240,
   "provisional": false,
   "verdict": "fair"
  },

@@ -165,14 +165,13 @@ def advise(route: dict, history: list[dict], now: datetime, depart: str, a: dict
     if days <= a["buy_by_days"]:
         return out("buy", f"出発まで{days}日。一般に、ここからは上がりやすい時期です")
     if base and base.get("verdict") == "cheap":
-        what = "これまでの記録" if base["src"] == "own" else "前後1か月の相場"
-        return out("consider", f"{what}と比べて安い水準（{yen(base['cheap'])} 以下）に入っています")
+        return out("consider", f"相場より安い値段（{yen(base['cheap'])} 以下）です")
     last3 = [h["price"] for h in history[-3:]]
     if len(last3) == 3 and last3[0] < last3[1] < last3[2] and price - low >= a["rise_from_low_yen"]:
         return out("consider", f"3回続けて値上がり中（最安 {yen(low)} から {signed_yen(price - low)}）")
     if days <= a["consider_days"] and price <= low * (1 + a["near_low_pct"] / 100):
         return out("consider", f"これまでの最安に近い価格（最安 {yen(low)}）。購入目安の {by_s} まであと{days - a['buy_by_days']}日")
-    return out("wait", f"購入の目安（出発{a['buy_by_days']}日前の {by_s}）まであと{days - a['buy_by_days']}日。値下がりを待てます")
+    return out("wait", f"買う目安は {by_s} ごろ（あと{days - a['buy_by_days']}日）")
 
 
 def advise_ferry(on_sale: str, now: datetime) -> dict:
@@ -180,8 +179,8 @@ def advise_ferry(on_sale: str, now: datetime) -> dict:
     d = datetime.fromisoformat(on_sale).date()
     label = f"{d.month}/{d.day}({'月火水木金土日'[d.weekday()]})"
     if now.date() < d:
-        return {"level": "wait", "label": f"{label} に発売", "reason": f"あと{(d - now.date()).days}日。船は定価なので、値下がりを待つ必要はありません"}
-    return {"level": "buy", "label": "発売中", "reason": f"{label} から予約できます。席がなくなる前にどうぞ"}
+        return {"level": "wait", "label": f"{label} に発売", "reason": f"あと{(d - now.date()).days}日"}
+    return {"level": "buy", "label": "発売中", "reason": "予約できます"}
 
 
 def advice_note(route: dict, adv: dict, prev_level: str | None, price: int) -> dict | None:

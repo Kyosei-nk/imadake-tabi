@@ -1,6 +1,6 @@
 {
-  "name": "旅の値段ウォッチ",
-  "short_name": "旅の値段ウォッチ",
+  "name": "いまだけ旅",
+  "short_name": "いまだけ旅",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#ecf2ee",

@@ -76,7 +76,7 @@ def test_advice_note_only_on_upgrade():
 
 def test_advice_uses_baseline():
     now = datetime(2026, 12, 20, 9, tzinfo=JST) - timedelta(days=90)
-    base = {"src": "market", "verdict": "cheap", "cheap": 30000}
+    base = {"verdict": "cheap", "cheap": 30000}
     assert rules.advise(ROUTE, _h([29000]), now, DEP, A, base)["level"] == "consider"
     assert rules.advise(ROUTE, _h([29000]), now, DEP, A, {**base, "verdict": "fair"})["level"] == "wait"
 
@@ -84,25 +84,41 @@ def test_advice_uses_baseline():
 def _days(prices):
     return [{"price": p, "t": (T0 + timedelta(days=i)).isoformat()} for i, p in enumerate(prices)]
 
-MARKET = {"2026-11-08": {f"2026-12-{d:02d}": 100000 + d * 1000 for d in range(10, 31)}}
+def test_baseline_pools_every_day():
+    day = {f"2027-03-{d:02d}+5": 100000 + d * 1000 for d in range(1, 22)}
+    b = baseline.current(_days([105000]), {"2026-12-11": day})
+    assert (b["count"], b["cheap"], b["mid"], b["high"], b["verdict"]) == (21, 106000, 111000, 116000, "cheap")
+    assert baseline.current(_days([105000]), {"2026-12-11": day, "2026-12-12": day})["count"] == 42
+    flat = baseline.current(_days([90000]), {"2026-12-11": {k: 90000 for k in day}})
+    assert flat["cheap"] < 90000 < flat["high"]      # 値動きゼロでも幅がある
+    assert baseline.current(_days([1]), {"2026-12-11": {"2027-03-01+5": 1}}) is None
+    assert baseline.current([], {}) is None
 
-def test_baseline_switches_from_market_to_own():
-    rows = baseline.series(_days([90000] * 14 + [70000]), MARKET, DEP)
-    assert [r["src"] for r in rows] == ["market"] * 14 + ["own"]
-    assert rows[14]["mid"] == 90000                      # 当日の価格は基準に混ぜない
-    assert rows[14]["cheap"] < 90000 < rows[14]["high"]  # 値動きゼロでも幅がある
+PLAN = {"from": "2027-02-14", "until_label": "入社式", "busy": [{"from": "2027-03-13", "to": "2027-03-16", "label": "予定あり"}, {"from": "2027-03-25", "to": "2027-03-25", "label": "卒業式"}], "until": "2027-03-31"}
 
-def test_baseline_none_without_enough_data():
-    assert baseline.series(_days([90000]), {}, DEP)[0]["src"] is None
-    assert baseline.series(_days([90000]), {"2026-11-08": {"2026-12-19": 1}}, DEP)[0]["src"] is None
-    assert baseline.current([], [], 14) is None
+def test_conflict():
+    c = lambda a, b, lag=1: baseline.conflict(f"2027-03-{a}", f"2027-03-{b}", PLAN, lag)
+    assert c(16, 20) == "予定あり" and c(17, 23) is None
+    assert c(18, 24) == "卒業式"                 # 24日に現地を出ると、着くのは25日
+    assert c(18, 24, 0) is None and c(18, 23, 2) == "卒業式"
+    assert c(26, 30) is None and c(26, 31) == "入社式"
+    assert c("08", 11) is None and c("08", 12) == "予定あり"   # 12日に出ると13日着でぶつかる
+    assert baseline.conflict("2027-02-13", "2027-02-18", PLAN) == "範囲外"
+
+def test_pairs_keeps_gaps():
+    m = {"2026-12-11": {"2027-03-18+4": 1, "2027-03-18+6": 2}, "2026-12-12": {"2027-03-18+5": 3}}
+    assert baseline.pairs(m, PLAN, 1) == {"days": ["2026-12-11", "2026-12-12"], "prices": {"2027-03-18+4": [1, None], "2027-03-18+5": [None, 3]}}
+    assert baseline.split("2027-03-28+5") == ("2027-03-28", "2027-04-02")
+
+def test_on_sale():
+    assert [fetch_ferry.on_sale(d) for d in ("2027-02-20", "2027-02-26", "2027-03-05", "2027-04-30")] == ["2026-12-21", "2026-12-28", "2027-01-05", "2027-03-01"]
 
 def test_verdict_edges():
     b = {"cheap": 90, "mid": 100, "high": 110}
     assert [baseline.verdict(p, b) for p in (90, 91, 109, 110)] == ["cheap", "fair", "fair", "high"]
 
 def test_advise_ferry():
-    assert rules.advise_ferry("2026-11-16", T0) == {"level": "wait", "label": "11/16(月) に発売", "reason": "あと8日。船は定価なので、値下がりを待つ必要はありません"}
+    assert rules.advise_ferry("2026-11-16", T0) == {"level": "wait", "label": "11/16(月) に発売", "reason": "あと8日"}
     assert rules.advise_ferry("2026-11-08", T0)["level"] == "buy"
 
 def test_summary_line():
@@ -125,7 +141,8 @@ def test_ferry_ignores_commented_out_fares():
     cfg = {"depart_date": "2027-03-17", "return_date": "2027-03-22"}
     o = fetch_ferry.build(_ferry_page(False), cfg)
     assert (o["price"], o["provisional"], o["extra"]["fare_month"]) == (40000, True, "2027-02")
-    assert o["extra"]["sailings"] == [{"out": "2027-03-17", "arrive": "2027-03-18", "leave": "2027-03-21", "back": "2027-03-22", "price": 40000}]
+    assert o["extra"]["sailings"] == [{"out": "2027-03-17", "arrive": "2027-03-18", "leave": "2027-03-21", "back": "2027-03-22", "price": 40000,
+                                        "adult": 50000, "provisional": True, "on_sale": "2027-01-18"}]
     o = fetch_ferry.build(_ferry_page(True), cfg)
     assert (o["price"], o["provisional"]) == (32000, False)
 

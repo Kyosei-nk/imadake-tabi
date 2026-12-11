@@ -13,9 +13,12 @@ from datetime import date, datetime, timedelta, timezone
 
 import requests
 
+import baseline
+
 API = "https://jp.trip.com/restapi/soa2/14427/GetLowPriceInCalender"
 UA = "trip-watch/1.0 (personal low-frequency fare tracker)"
 JST = timezone(timedelta(hours=9))
+NIGHTS = (3, 9)  # 何泊から何泊までの値段を集めるか
 
 
 def search_url(route: dict, cfg: dict) -> str:
@@ -26,22 +29,27 @@ def search_url(route: dict, cfg: dict) -> str:
             "&locale=ja-JP&curr=JPY")
 
 
+def _plus(d: str, n: int) -> str:
+    return (date.fromisoformat(d) + timedelta(days=n)).isoformat()
+
+
 def _jst_date(unix_sec: int) -> str:
     return datetime.fromtimestamp(unix_sec, JST).date().isoformat()
 
 
 def fetch(route: dict, cfg: dict) -> dict:
-    """返り値: {"price", "source", "nearby": {"12-19": 30000, ...}, "market": {"2026-12-19": 30000, ...}}
-    nearby は前後2日、market は前後30日（どちらも同じ泊数）。取れなければ例外"""
+    """返り値: {"price", "source", "market": {"2027-03-18+4": 101400, ...}}
+    market は、出発が scan_center の前後30日・3〜9泊の全部の値段（キーは 出発日+泊数）。
+    指定した日程の値段が載っていないときは price が None になる。取得そのものに失敗したら例外"""
     dd, rd = cfg["depart_date"], cfg["return_date"]
-    nights = (date.fromisoformat(rd) - date.fromisoformat(dd)).days
+    center = cfg.get("scan_center", dd)  # この日の前後30日に出発する値段が返ってくる
     body = {
-        "dCity": route["from"], "aCity": route["to"], "dDate": dd, "aDate": rd,
+        "dCity": route["from"], "aCity": route["to"], "dDate": center, "aDate": _plus(center, 4),
         "flightWayType": "RT", "departureAirport": "", "arrivalAirport": "",
         "cabinClass": "Economy",
         "transferType": "DIRECT" if cfg.get("direct_only") else "ANY",
         "searchInfo": {"travelerNum": {"adult": cfg.get("adults", 1), "child": 0, "infant": 0}},
-        "abtList": [], "offSet": 30, "startInterval": nights, "endInterval": nights,
+        "abtList": [], "offSet": 30, "startInterval": NIGHTS[0], "endInterval": NIGHTS[1],
         "Head": {"Currency": "JPY", "Locale": "ja-JP", "Group": "Trip", "Source": "ONLINE", "Version": "3"},
     }
     r = requests.post(API, json=body, timeout=30, headers={
@@ -63,20 +71,10 @@ def fetch(route: dict, cfg: dict) -> dict:
         p = e.get("currencyPrice")
         if p and p > 0:  # 価格が載っていない日は -1 で返ってくる
             by_date[(_jst_date(e["dDate"]), _jst_date(e["aDate"]))] = round(p)
-    price = by_date.get((dd, rd))
-    if not price:
-        raise LookupError("指定日の価格が見つかりません（便なし or 未掲載）")
-
-    # 前後2日ずらした場合の価格（同じ泊数）も参考に保存
-    d0 = date.fromisoformat(dd)
-    nearby = {}
-    for k in range(-2, 3):
-        a = (d0 + timedelta(days=k)).isoformat()
-        b = (d0 + timedelta(days=k + nights)).isoformat()
-        if (a, b) in by_date:
-            nearby[a[5:]] = by_date[(a, b)]
-    market = {a: p for (a, b), p in sorted(by_date.items())}
-    return {"price": price, "source": "calendar", "nearby": nearby, "market": market}
+    if not by_date:
+        raise LookupError("価格がひとつも返ってきませんでした")
+    return {"price": by_date.get((dd, rd)), "source": "calendar",
+            "market": {baseline.key(a, b): p for (a, b), p in sorted(by_date.items())}}
 
 
 if __name__ == "__main__":

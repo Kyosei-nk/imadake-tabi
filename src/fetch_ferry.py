@@ -66,6 +66,25 @@ def parse(html: str, near: date) -> tuple[list[dict], dict]:
     return sailings, fares
 
 
+HOLIDAYS = {"2027-01-01", "2027-01-11"}
+
+
+def on_sale(out: str) -> str:
+    """発売日：東京出港の2か月前の同じ日。土日祝なら次の平日（大型連休などの一斉発売は別。ここでは扱わない）"""
+    d = date.fromisoformat(out)
+    y, m = (d.year, d.month - 2) if d.month > 2 else (d.year - 1, d.month + 10)
+    day = d.day
+    while True:
+        try:
+            s = date(y, m, day)
+            break
+        except ValueError:
+            day -= 1
+    while s.weekday() >= 5 or s.isoformat() in HOLIDAYS:
+        s += timedelta(days=1)
+    return s.isoformat()
+
+
 def quote(s: dict, fares: dict) -> dict | None:
     """1航海の往復運賃（行きと帰りで月が違えば、それぞれの月の運賃）"""
     total, months = {"student": [0] * 6, "adult": [0] * 6}, []
@@ -84,7 +103,7 @@ def build(html: str, cfg: dict) -> dict:
     sailings, fares = parse(html, dep)
     if not fares:
         raise LookupError("運賃表を読み取れません（ページの形が変わった可能性）")
-    near = [s for s in sailings if abs(date.fromisoformat(s["out"]) - dep) <= timedelta(days=30)]
+    near = [s for s in sailings if abs(date.fromisoformat(s["out"]) - dep) <= timedelta(days=35)]
     mine = next((s for s in near if s["out"] == cfg["depart_date"] and s["back"] == cfg["return_date"]), None)
     if not mine:
         raise LookupError("この日程の船が時刻表に見つかりません")
@@ -97,7 +116,9 @@ def build(html: str, cfg: dict) -> dict:
             "extra": {"adult": q["adult"][-1], "fare_month": q["fare_month"], "provisional": q["provisional"],
                       "classes": [{"name": n, "student": q["student"][i], "adult": q["adult"][i]}
                                   for i, n in reversed(list(enumerate(CLASSES))) if i >= 3],
-                      "sailings": [{**s, "price": quotes[s["out"]]["student"][-1]} for s in near if quotes[s["out"]]]}}
+                      "sailings": [{**s, "price": quotes[s["out"]]["student"][-1], "adult": quotes[s["out"]]["adult"][-1],
+                                    "provisional": quotes[s["out"]]["provisional"], "on_sale": on_sale(s["out"])}
+                                   for s in near if quotes[s["out"]]]}}
 
 
 def fetch(route: dict, cfg: dict) -> dict:

@@ -83,7 +83,6 @@ def run_trip(cfg: dict, argv: list[str], now: datetime) -> None:
 
     hist = load(data / "history.json", {})
     market = load(data / "market.json", {})
-    need = cfg.get("baseline_days", 14)
     status = load(data / "status.json", {})
 
     # GitHub の定期実行は遅れたり抜けたりするので、30分おきに起動して
@@ -108,10 +107,12 @@ def run_trip(cfg: dict, argv: list[str], now: datetime) -> None:
         try:
             got = source.fetch(route, cfg)
             r = cfg["rules"]
+            # 相場用の値段は1日1回分だけ残す（同じ日は最新で上書き）
+            market.setdefault(rid, {})[now.date().isoformat()] = got.pop("market")
+            if got["price"] is None:
+                raise LookupError("この日程の値段は、いま載っていません")
             if not (r["sane_min"] <= got["price"] <= r["sane_max"]):
                 raise ValueError(f"異常な価格 {got['price']}")
-            # 前後1か月の相場は1日1件だけ残す（同じ日は最新で上書き）
-            market.setdefault(rid, {})[now.date().isoformat()] = got.pop("market")
             extra = got.pop("extra", None)
             obs = {**got, "t": now.isoformat()}
             print(f"[{rid}] {rules.yen(obs['price'])} {rules.describe(obs)}")
@@ -128,11 +129,13 @@ def run_trip(cfg: dict, argv: list[str], now: datetime) -> None:
             hist[rid] = h
 
         if kind == "ferry":  # 船は定価なので「安い／高い」の基準を作らず、発売日を知らせる
-            rows, base = [], None
-            adv = rules.advise_ferry(cfg["on_sale"], now)
+            base = None
+            for s in (extra or {}).get("sailings", []):
+                s["conflict"] = baseline.conflict(s["out"], s["back"], cfg["plan"])
+            adv = rules.advise_ferry(fetch_ferry.on_sale(cfg["depart_date"]), now)
         else:
-            rows = baseline.series(h, market.get(rid, {}), cfg["depart_date"], need)
-            base = baseline.current(h, rows, need)
+            base = baseline.current(h, market.get(rid, {}))
+            save(data / "pairs.json", baseline.pairs(market.get(rid, {}), cfg["plan"], cfg["home_lag_days"]))
             adv = rules.advise(route, h, now, cfg["depart_date"], cfg["advice"], base)
         rs = nstate[rid]
         if route.get("purchased"):
@@ -151,7 +154,7 @@ def run_trip(cfg: dict, argv: list[str], now: datetime) -> None:
             "target_price": route.get("target_price"), "purchased": bool(route.get("purchased")), "search_url": url,
             "last_ok": now.isoformat() if obs else prev.get("last_ok"),
             "last_error": err, "last_error_at": now.isoformat() if err else prev.get("last_error_at"),
-            "advice": adv, "baseline": base, "baseline_series": rows, "extra": extra,
+            "advice": adv, "baseline": base, "extra": extra,
         })
 
     # 深夜は通知を保留し、朝の最初の実行でまとめて送る
@@ -167,7 +170,8 @@ def run_trip(cfg: dict, argv: list[str], now: datetime) -> None:
     save(data / "market.json", market)
     save(data / "status.json", {
         "updated": now.isoformat(), "kind": kind, "depart_date": cfg["depart_date"], "return_date": cfg["return_date"],
-        "interval_minutes": gap, "story": cfg.get("story", ""), "access_note": cfg.get("access_note", ""),
+        "interval_minutes": gap, "why": cfg.get("why", []), "plan": cfg["plan"],
+        "home_lag_days": cfg.get("home_lag_days", 0), "access_note": cfg.get("access_note", ""),
         "card_discount_pct": cfg.get("card_discount_pct", 0), "routes": out_routes})
     save(state_file, nstate)
 

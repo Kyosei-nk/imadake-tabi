@@ -1,10 +1,44 @@
 {
- "updated": "2026-12-11T18:54:47+09:00",
+ "updated": "2026-12-11T19:25:18+09:00",
  "kind": "flight",
  "depart_date": "2027-03-18",
- "return_date": "2027-03-24",
+ "return_date": "2027-03-22",
  "interval_minutes": 110,
- "story": "移動も街歩きも体力勝負。まとまった休みと元気がある、いまのうちに。",
+ "why": [
+  {
+   "label": "季節",
+   "text": "春祭りホーリーは3/22か23。4月は36℃の暑さに。"
+  },
+  {
+   "label": "体力",
+   "text": "長い移動も人混みも、元気なうちに。"
+  },
+  {
+   "label": "時間",
+   "text": "平日をまたいで休めるのは、いまだけ。"
+  }
+ ],
+ "plan": {
+  "from": "2027-02-14",
+  "busy": [
+   {
+    "from": "2027-03-13",
+    "to": "2027-03-16",
+    "label": "予定",
+    "who": "中村"
+   },
+   {
+    "from": "2027-03-25",
+    "to": "2027-03-25",
+    "label": "卒業式",
+    "icon": "🎓"
+   }
+  ],
+  "until": "2027-03-31",
+  "until_label": "入社式",
+  "until_icon": "🌸"
+ },
+ "home_lag_days": 1,
  "access_note": "",
  "card_discount_pct": 2.3,
  "routes": [
@@ -17,35 +51,23 @@
    "to_name": "デリー",
    "target_price": null,
    "purchased": false,
-   "search_url": "https://jp.trip.com/flights/showfarefirst?dcity=ngo&acity=del&ddate=2027-03-18&rdate=2027-03-24&triptype=rt&class=y&quantity=1&locale=ja-JP&curr=JPY",
-   "last_ok": "2026-12-11T18:54:47+09:00",
+   "search_url": "https://jp.trip.com/flights/showfarefirst?dcity=ngo&acity=del&ddate=2027-03-18&rdate=2027-03-22&triptype=rt&class=y&quantity=1&locale=ja-JP&curr=JPY",
+   "last_ok": "2026-12-11T19:25:18+09:00",
    "last_error": null,
    "last_error_at": null,
    "advice": {
     "level": "wait",
     "label": "様子見",
-    "reason": "購入の目安（出発45日前の 2/1）まであと52日。値下がりを待てます"
+    "reason": "買う目安は 2/1 ごろ（あと52日）"
    },
    "baseline": {
+    "count": 215,
     "days": 1,
-    "need_days": 14,
-    "src": "market",
-    "cheap": 100850,
-    "mid": 105300,
-    "high": 118180,
+    "cheap": 98319,
+    "mid": 101360,
+    "high": 113890,
     "verdict": "fair"
    },
-   "baseline_series": [
-    {
-     "d": "2026-12-11",
-     "low": 106380,
-     "price": 106385,
-     "src": "market",
-     "cheap": 100850,
-     "mid": 105300,
-     "high": 118180
-    }
-   ],
    "extra": null
   }
  ]
