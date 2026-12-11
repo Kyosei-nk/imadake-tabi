@@ -5,7 +5,7 @@
   "dir": "delhi",
   "kind": "flight",
   "nights": 4,
-  "price": 101400,
+  "price": 100870,
   "provisional": false,
   "verdict": "fair"
  },
@@ -15,7 +15,7 @@
   "dir": "iceland",
   "kind": "flight",
   "nights": 4,
-  "price": 235240,
+  "price": 235270,
   "provisional": false,
   "verdict": "fair"
  },
