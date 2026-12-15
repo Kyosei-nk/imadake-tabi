@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T17:00:48+09:00",
+ "updated": "2026-12-15T16:00:51+09:00",
  "kind": "ferry",
  "depart_date": "2027-03-17",
  "return_date": "2027-03-22",
@@ -52,13 +52,13 @@
    "target_price": null,
    "purchased": false,
    "search_url": "https://www.ogasawarakaiun.co.jp/service/",
-   "last_ok": "2026-12-14T17:00:48+09:00",
+   "last_ok": "2026-12-15T16:00:51+09:00",
    "last_error": null,
    "last_error_at": null,
    "advice": {
     "level": "wait",
     "label": "1/18(月) に発売",
-    "reason": "あと35日"
+    "reason": "あと34日"
    },
    "baseline": null,
    "extra": {
