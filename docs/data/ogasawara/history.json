@@ -29,6 +29,12 @@
    "source": "ferry",
    "provisional": true,
    "t": "2026-12-15T16:00:51+09:00"
+  },
+  {
+   "price": 50320,
+   "source": "ferry",
+   "provisional": true,
+   "t": "2026-12-16T15:00:51+09:00"
   }
  ]
 }
