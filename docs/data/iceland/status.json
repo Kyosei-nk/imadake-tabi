@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T19:30:54+09:00",
+ "updated": "2026-12-23T21:31:09+09:00",
  "kind": "flight",
  "depart_date": "2027-03-18",
  "return_date": "2027-03-22",
@@ -48,20 +48,20 @@
    "target_price": null,
    "purchased": false,
    "search_url": "https://jp.trip.com/flights/showfarefirst?dcity=tyo&acity=rek&ddate=2027-03-18&rdate=2027-03-22&triptype=rt&class=y&quantity=1&locale=ja-JP&curr=JPY",
-   "last_ok": "2026-12-23T19:30:54+09:00",
+   "last_ok": "2026-12-23T21:31:09+09:00",
    "last_error": null,
    "last_error_at": null,
    "advice": {
-    "level": "consider",
-    "label": "買い検討",
-    "reason": "3回続けて値上がり中（最安 ¥233,840 から +34,880）"
+    "level": "wait",
+    "label": "様子見",
+    "reason": "買う目安は 2/1 ごろ（あと40日）"
    },
    "baseline": {
     "count": 4280,
     "days": 13,
-    "cheap": 216222,
-    "mid": 238760,
-    "high": 263932,
+    "cheap": 216230,
+    "mid": 238720,
+    "high": 263915,
     "verdict": "high"
    },
    "extra": null
