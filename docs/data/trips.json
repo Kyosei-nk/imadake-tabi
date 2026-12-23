@@ -15,9 +15,9 @@
   "dir": "iceland",
   "kind": "flight",
   "nights": 4,
-  "price": 234950,
+  "price": 268490,
   "provisional": false,
-  "verdict": "fair"
+  "verdict": "high"
  },
  {
   "id": "ogasawara",
