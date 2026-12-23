@@ -8,7 +8,7 @@
   "fail_streak": 0,
   "fail_alerted": false,
   "base_price": 268730,
-  "advice_level": "consider"
+  "advice_level": "wait"
  },
  "_global": {
   "deferred": []
