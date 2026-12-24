@@ -25,8 +25,8 @@
   "dir": "ogasawara",
   "kind": "ferry",
   "nights": 5,
-  "price": 50320,
-  "provisional": true,
+  "price": 46920,
+  "provisional": false,
   "verdict": null
  }
 ]

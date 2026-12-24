@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T10:00:52+09:00",
+ "updated": "2026-12-24T09:01:11+09:00",
  "kind": "ferry",
  "depart_date": "2027-03-17",
  "return_date": "2027-03-22",
@@ -52,34 +52,34 @@
    "target_price": null,
    "purchased": false,
    "search_url": "https://www.ogasawarakaiun.co.jp/service/",
-   "last_ok": "2026-12-23T10:00:52+09:00",
+   "last_ok": "2026-12-24T09:01:11+09:00",
    "last_error": null,
    "last_error_at": null,
    "advice": {
     "level": "wait",
     "label": "1/18(月) に発売",
-    "reason": "あと26日"
+    "reason": "あと25日"
    },
    "baseline": null,
    "extra": {
-    "adult": 62900,
-    "fare_month": "2027-02",
-    "provisional": true,
+    "adult": 58640,
+    "fare_month": "2027-03",
+    "provisional": false,
     "classes": [
      {
       "name": "2等和室",
-      "student": 50320,
-      "adult": 62900
+      "student": 46920,
+      "adult": 58640
      },
      {
       "name": "2等寝台",
-      "student": 57320,
-      "adult": 71640
+      "student": 53440,
+      "adult": 66800
      },
      {
       "name": "特2等寝台",
-      "student": 76080,
-      "adult": 95100
+      "student": 70940,
+      "adult": 88660
      }
     ],
     "sailings": [
@@ -110,9 +110,9 @@
       "arrive": "2027-02-27",
       "leave": "2027-03-02",
       "back": "2027-03-03",
-      "price": 50320,
-      "adult": 62900,
-      "provisional": true,
+      "price": 48620,
+      "adult": 60770,
+      "provisional": false,
       "on_sale": "2026-12-28",
       "conflict": null
      },
@@ -121,9 +121,9 @@
       "arrive": "2027-03-06",
       "leave": "2027-03-09",
       "back": "2027-03-10",
-      "price": 50320,
-      "adult": 62900,
-      "provisional": true,
+      "price": 46920,
+      "adult": 58640,
+      "provisional": false,
       "on_sale": "2027-01-05",
       "conflict": null
      },
@@ -132,9 +132,9 @@
       "arrive": "2027-03-12",
       "leave": "2027-03-15",
       "back": "2027-03-16",
-      "price": 50320,
-      "adult": 62900,
-      "provisional": true,
+      "price": 46920,
+      "adult": 58640,
+      "provisional": false,
       "on_sale": "2027-01-12",
       "conflict": "予定"
      },
@@ -143,9 +143,9 @@
       "arrive": "2027-03-18",
       "leave": "2027-03-21",
       "back": "2027-03-22",
-      "price": 50320,
-      "adult": 62900,
-      "provisional": true,
+      "price": 46920,
+      "adult": 58640,
+      "provisional": false,
       "on_sale": "2027-01-18",
       "conflict": null
      },
@@ -154,9 +154,9 @@
       "arrive": "2027-03-25",
       "leave": "2027-03-28",
       "back": "2027-03-29",
-      "price": 50320,
-      "adult": 62900,
-      "provisional": true,
+      "price": 46920,
+      "adult": 58640,
+      "provisional": false,
       "on_sale": "2027-01-25",
       "conflict": "卒業式"
      },
@@ -165,8 +165,8 @@
       "arrive": "2027-03-31",
       "leave": "2027-04-03",
       "back": "2027-04-04",
-      "price": 50320,
-      "adult": 62900,
+      "price": 46920,
+      "adult": 58640,
       "provisional": true,
       "on_sale": "2027-02-01",
       "conflict": "入社式"
@@ -176,8 +176,8 @@
       "arrive": "2027-04-07",
       "leave": "2027-04-10",
       "back": "2027-04-11",
-      "price": 50320,
-      "adult": 62900,
+      "price": 46920,
+      "adult": 58640,
       "provisional": true,
       "on_sale": "2027-02-08",
       "conflict": "入社式"
@@ -187,8 +187,8 @@
       "arrive": "2027-04-13",
       "leave": "2027-04-16",
       "back": "2027-04-17",
-      "price": 50320,
-      "adult": 62900,
+      "price": 46920,
+      "adult": 58640,
       "provisional": true,
       "on_sale": "2027-02-12",
       "conflict": "入社式"
@@ -198,8 +198,8 @@
       "arrive": "2027-04-19",
       "leave": "2027-04-22",
       "back": "2027-04-23",
-      "price": 50320,
-      "adult": 62900,
+      "price": 46920,
+      "adult": 58640,
       "provisional": true,
       "on_sale": "2027-02-18",
       "conflict": "入社式"
