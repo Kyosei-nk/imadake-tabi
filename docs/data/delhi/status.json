@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T23:30:48+09:00",
+ "updated": "2026-12-26T01:30:45+09:00",
  "kind": "flight",
  "depart_date": "2027-03-18",
  "return_date": "2027-03-22",
@@ -52,17 +52,17 @@
    "target_price": null,
    "purchased": false,
    "search_url": "https://jp.trip.com/flights/showfarefirst?dcity=ngo&acity=del&ddate=2027-03-18&rdate=2027-03-22&triptype=rt&class=y&quantity=1&locale=ja-JP&curr=JPY",
-   "last_ok": "2026-12-25T23:30:48+09:00",
+   "last_ok": "2026-12-26T01:30:45+09:00",
    "last_error": null,
    "last_error_at": null,
    "advice": {
     "level": "wait",
     "label": "様子見",
-    "reason": "買う目安は 2/1 ごろ（あと38日）"
+    "reason": "買う目安は 2/1 ごろ（あと37日）"
    },
    "baseline": {
-    "count": 3382,
-    "days": 15,
+    "count": 3618,
+    "days": 16,
     "cheap": 98358,
     "mid": 101400,
     "high": 114450,

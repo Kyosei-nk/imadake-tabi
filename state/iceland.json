@@ -11,5 +11,7 @@
   "base_price": 237680,
   "advice_level": "wait"
  },
- "_global": {}
+ "_global": {
+  "deferred": []
+ }
 }
