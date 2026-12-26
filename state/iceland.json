@@ -2,13 +2,13 @@
  "TYO-REK": {
   "last_sent": {
    "low": "2026-12-18T15:30:48+09:00",
-   "rise": "2026-12-23T23:30:48+09:00",
+   "rise": "2026-12-26T13:31:03+09:00",
    "advice": "2026-12-24T11:30:47+09:00",
    "drop": "2026-12-25T13:30:44+09:00"
   },
   "fail_streak": 0,
   "fail_alerted": false,
-  "base_price": 237680,
+  "base_price": 282690,
   "advice_level": "wait"
  },
  "_global": {}
