@@ -5,9 +5,9 @@
   "dir": "delhi",
   "kind": "flight",
   "nights": 4,
-  "price": 100730,
+  "price": 118050,
   "provisional": false,
-  "verdict": "fair"
+  "verdict": "high"
  },
  {
   "id": "iceland",
