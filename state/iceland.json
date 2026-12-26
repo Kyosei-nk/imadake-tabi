@@ -2,7 +2,7 @@
  "TYO-REK": {
   "last_sent": {
    "low": "2026-12-18T15:30:48+09:00",
-   "rise": "2026-12-26T13:31:03+09:00",
+   "rise": "2026-12-27T03:30:57+09:00",
    "advice": "2026-12-24T11:30:47+09:00",
    "drop": "2026-12-25T13:30:44+09:00"
   },
@@ -12,6 +12,18 @@
   "advice_level": "wait"
  },
  "_global": {
-  "deferred": []
+  "deferred": [
+   [
+    {
+     "kind": "rise",
+     "route": "TYO-REK",
+     "title": "▲ 値上がり 東京 ⇄ レイキャビク ¥282,690",
+     "body": "24時間前 ¥237,590 から +45,100。買うなら早めに検討を。",
+     "priority": "low",
+     "tags": "chart_with_upwards_trend"
+    },
+    "https://jp.trip.com/flights/showfarefirst?dcity=tyo&acity=rek&ddate=2027-03-18&rdate=2027-03-22&triptype=rt&class=y&quantity=1&locale=ja-JP&curr=JPY"
+   ]
+  ]
  }
 }
