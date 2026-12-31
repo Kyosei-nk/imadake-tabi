@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T05:30:41+09:00",
+ "updated": "2027-01-01T07:30:44+09:00",
  "kind": "flight",
  "depart_date": "2027-03-18",
  "return_date": "2027-03-22",
@@ -48,7 +48,7 @@
    "target_price": null,
    "purchased": false,
    "search_url": "https://jp.trip.com/flights/showfarefirst?dcity=tyo&acity=rek&ddate=2027-03-18&rdate=2027-03-22&triptype=rt&class=y&quantity=1&locale=ja-JP&curr=JPY",
-   "last_ok": "2027-01-01T05:30:41+09:00",
+   "last_ok": "2027-01-01T07:30:44+09:00",
    "last_error": null,
    "last_error_at": null,
    "advice": {
@@ -61,7 +61,7 @@
     "days": 22,
     "cheap": 215815,
     "mid": 238920,
-    "high": 264310,
+    "high": 264320,
     "verdict": "high"
    },
    "extra": null
